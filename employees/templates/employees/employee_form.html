@@ -1,0 +1,731 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SenPaie - {{ title }}{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero Section */
+    .form-hero {
+        background: linear-gradient(135deg, #0a3e6d 0%, #1a5a8a 100%);
+        position: relative;
+        overflow: hidden;
+        margin-bottom: -40px;
+    }
+    
+    .form-hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    .form-hero::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: -5%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255,255,255,0.03);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    /* Form Card */
+    .form-card {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        overflow: hidden;
+        z-index: 2;
+        position: relative;
+    }
+    
+    /* Tabs personnalisés (sans Bootstrap) */
+    .custom-tabs {
+        background: #f8f9fa;
+        padding: 0.5rem 1.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .custom-tab-btn {
+        color: #6c757d;
+        border: none;
+        padding: 0.8rem 1.5rem;
+        font-weight: 600;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        background: transparent;
+        cursor: pointer;
+        font-size: 0.95rem;
+    }
+    
+    .custom-tab-btn i {
+        margin-right: 8px;
+        font-size: 1rem;
+    }
+    
+    .custom-tab-btn:hover {
+        color: #0a3e6d;
+        background: rgba(10,62,109,0.05);
+    }
+    
+    .custom-tab-btn.active {
+        color: white;
+        background: linear-gradient(135deg, #0a3e6d, #1a5a8a);
+        box-shadow: 0 4px 15px rgba(10,62,109,0.3);
+    }
+    
+    /* Panels */
+    .tab-panel {
+        display: none;
+        animation: fadeIn 0.4s ease;
+    }
+    
+    .tab-panel.active-panel {
+        display: block;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Form Fields Premium */
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: #495057;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .form-label .required {
+        color: #dc3545;
+        margin-left: 4px;
+    }
+    
+    .form-control, .form-select {
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 0.7rem 1rem;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+        width: 100%;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #0a3e6d;
+        box-shadow: 0 0 0 4px rgba(10,62,109,0.1);
+        outline: none;
+    }
+    
+    .input-group {
+        display: flex;
+        align-items: stretch;
+    }
+    
+    .input-group .form-control {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+        flex: 1;
+    }
+    
+    .input-group-text {
+        border: 2px solid #e9ecef;
+        background: #f8f9fa;
+        border-radius: 12px;
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        padding: 0.7rem 1rem;
+    }
+    
+    /* Switch personnalisé */
+    .form-switch-custom {
+        padding-left: 0;
+    }
+    
+    .form-switch-custom .form-check-input {
+        width: 3rem;
+        height: 1.5rem;
+        cursor: pointer;
+        background-color: #e9ecef;
+        border: none;
+        border-radius: 1.5rem;
+        position: relative;
+        display: inline-block;
+        appearance: none;
+    }
+    
+    .form-switch-custom .form-check-input:checked {
+        background-color: #0a3e6d;
+        box-shadow: 0 0 0 3px rgba(10,62,109,0.2);
+    }
+    
+    .form-switch-custom .form-check-input::before {
+        content: '';
+        position: absolute;
+        width: 1.2rem;
+        height: 1.2rem;
+        border-radius: 50%;
+        top: 0.15rem;
+        left: 0.15rem;
+        background-color: white;
+        transition: transform 0.2s;
+    }
+    
+    .form-switch-custom .form-check-input:checked::before {
+        transform: translateX(1.5rem);
+    }
+    
+    .form-check-label {
+        font-weight: 500;
+        color: #495057;
+        margin-left: 0.75rem;
+        cursor: pointer;
+    }
+    
+    /* Section titles */
+    .section-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #0a3e6d;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #e9ecef;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .section-title i {
+        font-size: 1.2rem;
+        color: #0a3e6d;
+    }
+    
+    /* Action buttons */
+    .action-buttons {
+        background: #f8f9fa;
+        padding: 1.25rem 1.5rem;
+        border-top: 1px solid #e9ecef;
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+    }
+    
+    .btn-custom-primary {
+        background: linear-gradient(135deg, #0a3e6d, #1a5a8a);
+        border: none;
+        padding: 0.7rem 2rem;
+        font-weight: 600;
+        border-radius: 40px;
+        transition: all 0.3s ease;
+        color: white;
+        cursor: pointer;
+    }
+    
+    .btn-custom-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(10,62,109,0.3);
+    }
+    
+    .btn-custom-secondary {
+        background: white;
+        border: 2px solid #e9ecef;
+        padding: 0.7rem 2rem;
+        font-weight: 600;
+        border-radius: 40px;
+        color: #6c757d;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .btn-custom-secondary:hover {
+        border-color: #0a3e6d;
+        color: #0a3e6d;
+        transform: translateY(-2px);
+    }
+    
+    /* Error messages */
+    .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 0.5rem 0 0;
+    }
+    
+    .errorlist li {
+        color: #dc3545;
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .errorlist li::before {
+        content: '⚠️';
+        font-size: 0.7rem;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .custom-tab-btn {
+            padding: 0.6rem 1rem;
+            font-size: 0.85rem;
+        }
+        
+        .custom-tab-btn i {
+            margin-right: 4px;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn-custom-primary, .btn-custom-secondary {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-3 px-md-5">
+    <!-- Hero Section -->
+    <div class="row mb-4" data-aos="fade-up">
+        <div class="col-12">
+            <div class="form-hero rounded-4 p-4 p-lg-5">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <i class="fas {% if 'Ajouter' in title %}fa-user-plus{% else %}fa-user-edit{% endif %} fa-2x text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-white mb-0 fw-bold">{{ title }}</h3>
+                                <p class="text-white-50 mb-0">
+                                    {% if 'Ajouter' in title %}
+                                    Créez un nouveau profil employé
+                                    {% else %}
+                                    Modifiez les informations de l'employé
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                        <a href="{% url 'employee_list' %}" class="btn btn-light btn-lg rounded-pill px-4 shadow-sm" style="text-decoration: none;">
+                            <i class="fas fa-arrow-left me-2"></i>Retour à la liste
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulaire Principal -->
+    <div class="row justify-content-center" data-aos="fade-up" data-aos-delay="100">
+        <div class="col-lg-11">
+            <div class="form-card">
+                <form method="post" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- Onglets personnalisés (sans Bootstrap) -->
+                    <div class="custom-tabs">
+                        <button type="button" class="custom-tab-btn active" data-tab="tab-personal">
+                            <i class="fas fa-user-circle"></i>Informations personnelles
+                        </button>
+                        <button type="button" class="custom-tab-btn" data-tab="tab-contract">
+                            <i class="fas fa-file-signature"></i>Contrat & rémunération
+                        </button>
+                        <button type="button" class="custom-tab-btn" data-tab="tab-bank">
+                            <i class="fas fa-credit-card"></i>Coordonnées bancaires
+                        </button>
+                    </div>
+
+                    <!-- Contenu des onglets -->
+                    <div class="tab-content-custom p-4 p-lg-5">
+                        <!-- Panel 1: Informations Personnelles -->
+                        <div class="tab-panel active-panel" id="tab-personal">
+                            <div class="section-title">
+                                <i class="fas fa-id-card"></i>
+                                <span>Identité et contact</span>
+                            </div>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="{{ employee_form.first_name.id_for_label }}" class="form-label">
+                                            Prénom <span class="required">*</span>
+                                        </label>
+                                        {{ employee_form.first_name }}
+                                        {{ employee_form.first_name.errors }}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="{{ employee_form.last_name.id_for_label }}" class="form-label">
+                                            Nom <span class="required">*</span>
+                                        </label>
+                                        {{ employee_form.last_name }}
+                                        {{ employee_form.last_name.errors }}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="{{ employee_form.email.id_for_label }}" class="form-label">Email professionnel</label>
+                                        {{ employee_form.email }}
+                                        {{ employee_form.email.errors }}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="{{ employee_form.phone.id_for_label }}" class="form-label">Téléphone</label>
+                                        {{ employee_form.phone }}
+                                        {{ employee_form.phone.errors }}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="{{ employee_form.nin.id_for_label }}" class="form-label">NIN (Numéro d'identification)</label>
+                                        {{ employee_form.nin }}
+                                        {{ employee_form.nin.errors }}
+                                        <small class="text-muted d-block mt-1">Numéro unique d'identification nationale</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="{{ employee_form.marital_status.id_for_label }}" class="form-label">Situation familiale</label>
+                                        {{ employee_form.marital_status }}
+                                        {{ employee_form.marital_status.errors }}
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="{{ employee_form.children_count.id_for_label }}" class="form-label">Nombre d'enfants</label>
+                                        {{ employee_form.children_count }}
+                                        {{ employee_form.children_count.errors }}
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label for="{{ employee_form.address.id_for_label }}" class="form-label">Adresse complète</label>
+                                        {{ employee_form.address }}
+                                        {{ employee_form.address.errors }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+<!-- Panel 2: Contrat et Salaire -->
+                        <div class="tab-panel" id="tab-contract">
+                            <div class="section-title">
+                                <i class="fas fa-briefcase"></i>
+                                <span>Détails du contrat</span>
+                            </div>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="{{ contract_form.department.id_for_label }}" class="form-label">
+                                            Département <span class="required">*</span>
+                                        </label>
+                                        {{ contract_form.department }}
+                                        {{ contract_form.department.errors }}
+                                        <small class="text-muted d-block mt-1">Sélectionnez le département de l'employé</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="{{ contract_form.job_title.id_for_label }}" class="form-label">
+                                            Poste occupé <span class="required">*</span>
+                                        </label>
+                                        {{ contract_form.job_title }}
+                                        {{ contract_form.job_title.errors }}
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="{{ contract_form.contract_type.id_for_label }}" class="form-label">
+                                            Type de contrat <span class="required">*</span>
+                                        </label>
+                                        {{ contract_form.contract_type }}
+                                        {{ contract_form.contract_type.errors }}
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="{{ contract_form.base_salary.id_for_label }}" class="form-label">
+                                            Salaire de base <span class="required">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            {{ contract_form.base_salary }}
+                                            <span class="input-group-text">FCFA</span>
+                                        </div>
+                                        {{ contract_form.base_salary.errors }}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="{{ contract_form.start_date.id_for_label }}" class="form-label">
+                                            Date de début <span class="required">*</span>
+                                        </label>
+                                        {{ contract_form.start_date }}
+                                        {{ contract_form.start_date.errors }}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="{{ contract_form.end_date.id_for_label }}" class="form-label">Date de fin (si CDD)</label>
+                                        {{ contract_form.end_date }}
+                                        {{ contract_form.end_date.errors }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="section-title mt-4">
+                                <i class="fas fa-coins"></i>
+                                <span>Indemnités et avantages</span>
+                            </div>
+                            <div class="row g-4">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="{{ contract_form.transport_allowance.id_for_label }}" class="form-label">Indemnité de transport</label>
+                                        <div class="input-group">
+                                            {{ contract_form.transport_allowance }}
+                                            <span class="input-group-text">FCFA</span>
+                                        </div>
+                                        {{ contract_form.transport_allowance.errors }}
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="{{ contract_form.housing_allowance.id_for_label }}" class="form-label">Indemnité de logement</label>
+                                        <div class="input-group">
+                                            {{ contract_form.housing_allowance }}
+                                            <span class="input-group-text">FCFA</span>
+                                        </div>
+                                        {{ contract_form.housing_allowance.errors }}
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="{{ contract_form.other_allowances.id_for_label }}" class="form-label">Autres indemnités</label>
+                                        <div class="input-group">
+                                            {{ contract_form.other_allowances }}
+                                            <span class="input-group-text">FCFA</span>
+                                        </div>
+                                        {{ contract_form.other_allowances.errors }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="section-title mt-4">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>Cotisations sociales</span>
+                            </div>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="form-group form-switch-custom">
+                                        <div class="form-check form-switch">
+                                            {{ contract_form.has_ipres_rg }}
+                                            <label class="form-check-label" for="{{ contract_form.has_ipres_rg.id_for_label }}">
+                                                Cotisation IPRES RG
+                                            </label>
+                                        </div>
+                                        <small class="text-muted d-block mt-1">Régime général de retraite</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group form-switch-custom">
+                                        <div class="form-check form-switch">
+                                            {{ contract_form.has_ipres_rcc }}
+                                            <label class="form-check-label" for="{{ contract_form.has_ipres_rcc.id_for_label }}">
+                                                Cotisation IPRES RCC
+                                            </label>
+                                        </div>
+                                        <small class="text-muted d-block mt-1">Régime complémentaire</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel 3: Coordonnées Bancaires -->
+                        <div class="tab-panel" id="tab-bank">
+                            <div class="section-title">
+                                <i class="fas fa-building-columns"></i>
+                                <span>Informations bancaires</span>
+                            </div>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="{{ employee_form.bank_name.id_for_label }}" class="form-label">Nom de la banque</label>
+                                        {{ employee_form.bank_name }}
+                                        {{ employee_form.bank_name.errors }}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="{{ employee_form.account_number.id_for_label }}" class="form-label">Numéro de compte</label>
+                                        {{ employee_form.account_number }}
+                                        {{ employee_form.account_number.errors }}
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="{{ employee_form.bank_code.id_for_label }}" class="form-label">Code banque</label>
+                                        {{ employee_form.bank_code }}
+                                        {{ employee_form.bank_code.errors }}
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="{{ employee_form.branch_code.id_for_label }}" class="form-label">Code guichet</label>
+                                        {{ employee_form.branch_code }}
+                                        {{ employee_form.branch_code.errors }}
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="{{ employee_form.rib_key.id_for_label }}" class="form-label">Clé RIB</label>
+                                        {{ employee_form.rib_key }}
+                                        {{ employee_form.rib_key.errors }}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="alert alert-info mt-4 rounded-3" role="alert" style="background: rgba(23,162,184,0.1); border: 1px solid rgba(23,162,184,0.2); padding: 1rem;">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Ces informations sont utilisées pour les virements de paie automatiques.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <button type="reset" class="btn-custom-secondary">
+                            <i class="fas fa-undo-alt me-2"></i>Réinitialiser
+                        </button>
+                        <button type="submit" class="btn-custom-primary">
+                            <i class="fas fa-save me-2"></i>Enregistrer l'employé
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Script pour gérer les onglets -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Gestion des onglets personnalisés
+        const tabBtns = document.querySelectorAll('.custom-tab-btn');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+        
+        function switchTab(tabId) {
+            // Désactiver tous les boutons et panels
+            tabBtns.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            tabPanels.forEach(panel => {
+                panel.classList.remove('active-panel');
+            });
+            
+            // Activer le bouton correspondant
+            const activeBtn = document.querySelector(`.custom-tab-btn[data-tab="${tabId}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+            
+            // Activer le panel correspondant
+            const activePanel = document.getElementById(tabId);
+            if (activePanel) {
+                activePanel.classList.add('active-panel');
+            }
+        }
+        
+        // Ajouter les événements de clic
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                switchTab(tabId);
+            });
+        });
+        
+        // Gestion du type de contrat pour afficher/masquer date de fin
+        const contractTypeSelect = document.querySelector('#{{ contract_form.contract_type.id_for_label }}');
+        const endDateDiv = document.querySelector('#{{ contract_form.end_date.id_for_label }}')?.closest('.col-md-6');
+        
+        if (contractTypeSelect && endDateDiv) {
+            function toggleEndDate() {
+                if (contractTypeSelect.value === 'CDD') {
+                    endDateDiv.style.display = 'block';
+                } else {
+                    endDateDiv.style.display = 'none';
+                }
+            }
+            contractTypeSelect.addEventListener('change', toggleEndDate);
+            toggleEndDate();
+        }
+        
+        // Validation du nombre d'enfants
+        const childrenCountInput = document.querySelector('#{{ employee_form.children_count.id_for_label }}');
+        if (childrenCountInput) {
+            childrenCountInput.addEventListener('change', function() {
+                let val = parseInt(this.value);
+                if (isNaN(val)) val = 0;
+                if (val < 0) this.value = 0;
+                if (val > 20) this.value = 20;
+            });
+        }
+        
+        // Confirmation avant réinitialisation
+        const resetButton = document.querySelector('button[type="reset"]');
+        if (resetButton) {
+            resetButton.addEventListener('click', function(e) {
+                if (!confirm('Êtes-vous sûr de vouloir réinitialiser tous les champs ?')) {
+                    e.preventDefault();
+                }
+            });
+        }
+        
+        // Ajout d'un effet de focus sur les champs
+        const formInputs = document.querySelectorAll('.form-control, .form-select');
+        formInputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.classList.add('focused');
+            });
+            input.addEventListener('blur', function() {
+                if (!this.value) {
+                    this.parentElement.classList.remove('focused');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

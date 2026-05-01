@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Charges Sociales Annuelles</title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 10px; }
+        .header { text-align: center; margin-bottom: 20px; }
+        .company-name { font-size: 18px; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { border: 1px solid #000; padding: 6px; text-align: right; font-size: 10px; }
+        th { background-color: #f0f0f0; }
+        .text-left { text-align: left; }
+        .totals { font-weight: bold; background-color: #e0e0e0; }
+        .footer { margin-top: 20px; text-align: center; font-size: 9px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="company-name">{{ company.name }}</div>
+        <div>ÉTAT ANNUEL DES CHARGES SOCIALES - {{ year }}</div>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th class="text-left">Mois</th>
+                <th>IPRES Salarié</th>
+                <th>IPRES Patronal</th>
+                <th>CSS PF</th>
+                <th>CSS AT</th>
+                <th>CFCE</th>
+                <th>Total Charges</th>
+                <th>Masse Nette</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for month in months %}
+            <tr>
+                <td class="text-left">{{ month.month }}</td>
+                <td>{{ month.ipres_employee|floatformat:0 }}</td>
+                <td>{{ month.ipres_patronal|floatformat:0 }}</td>
+                <td>{{ month.css_pf|floatformat:0 }}</td>
+                <td>{{ month.css_at|floatformat:0 }}</td>
+                <td>{{ month.cfce|floatformat:0 }}</td>
+                <td>{{ month.total|floatformat:0 }}</td>
+                <td>{{ month.net|floatformat:0 }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="totals">
+                <td class="text-left">TOTAUX</td>
+                <td>{{ totals.ipres_employee|floatformat:0 }}</td>
+                <td>{{ totals.ipres_patronal|floatformat:0 }}</td>
+                <td>{{ totals.css_pf|floatformat:0 }}</td>
+                <td>{{ totals.css_at|floatformat:0 }}</td>
+                <td>{{ totals.cfce|floatformat:0 }}</td>
+                <td></td>
+                <td>{{ totals.total_net|floatformat:0 }}</td>
+            </tr>
+        </tbody>
+    </table>
+    
+    <div class="footer">
+        Généré le {{ generated_date }} par SenPaie
+    </div>
+</body>
+</html>

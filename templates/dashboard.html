@@ -1,0 +1,459 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tableau de bord - SenPaie{% endblock %}
+{% block page_title %}Aperçu général{% endblock %}
+
+{% block content %}
+<!-- Hero Section avec salutation dynamique -->
+<div class="row mb-5" data-aos="fade-up">
+    <div class="col-12">
+        <div class="hero-welcome rounded-4 p-4 p-lg-5" style="background: linear-gradient(135deg, #0a3e6d 0%, #1a5a8a 100%);">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="avatar-hero rounded-circle bg-white bg-opacity-25 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="fas fa-smile-wink fa-2x text-white"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-white mb-0">Bon retour, <strong>{{ user.first_name|default:user.username }}</strong></h4>
+                            <p class="text-white-50 mb-0">{{ company_name }} · {{ current_date|date:"l d F Y" }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                    <a href="{% url 'payroll_generate' %}" class="btn btn-light btn-lg rounded-pill px-5 shadow-sm">
+                        <i class="fas fa-plus-circle me-2"></i>Nouvelle paie
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- KPI Cards Premium -->
+<div class="row g-4 mb-5">
+    <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+        <div class="card border-0 shadow-sm rounded-4 hover-lift">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold">Employés actifs</p>
+                        <h2 class="display-5 fw-bold mb-0" style="color: var(--primary);">{{ stats.employees_count }}</h2>
+                    </div>
+                    <div class="rounded-circle p-3" style="background: rgba(10,62,109,0.1);">
+                        <i class="fas fa-users fa-2x" style="color: var(--primary);"></i>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">
+                        <i class="fas fa-chart-line me-1"></i> +12%
+                    </span>
+                    <small class="text-muted">vs mois dernier</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+        <div class="card border-0 shadow-sm rounded-4 hover-lift">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold">Masse salariale</p>
+                        <h2 class="display-5 fw-bold mb-0" style="color: #28a745;">{{ stats.total_payroll|floatformat:0 }}</h2>
+                    </div>
+                    <div class="rounded-circle p-3" style="background: rgba(40,167,69,0.1);">
+                        <i class="fas fa-money-bill-wave fa-2x" style="color: #28a745;"></i>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fas fa-calendar-alt text-muted small"></i>
+                    <small class="text-muted">FCFA / mois</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+        <div class="card border-0 shadow-sm rounded-4 hover-lift">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold">Heures supplémentaires</p>
+                        <h2 class="display-5 fw-bold mb-0" style="color: #fd7e14;">{{ stats.overtime_hours|default:"0" }}h</h2>
+                    </div>
+                    <div class="rounded-circle p-3" style="background: rgba(253,126,20,0.1);">
+                        <i class="fas fa-clock fa-2x" style="color: #fd7e14;"></i>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2 rounded-pill">
+                        <i class="fas fa-exclamation-triangle me-1"></i> +5 cette semaine
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
+        <div class="card border-0 shadow-sm rounded-4 hover-lift">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold">Taux de présence</p>
+                        <h2 class="display-5 fw-bold mb-0" style="color: #17a2b8;">{{ stats.attendance_rate|default:"94" }}%</h2>
+                    </div>
+                    <div class="rounded-circle p-3" style="background: rgba(23,162,184,0.1);">
+                        <i class="fas fa-chart-pie fa-2x" style="color: #17a2b8;"></i>
+                    </div>
+                </div>
+                <div class="progress mb-2" style="height: 6px;">
+                    <div class="progress-bar bg-info" style="width: {{ stats.attendance_rate|default:'94' }}%;"></div>
+                </div>
+                <small class="text-muted">Objectif 95% · Excellente performance</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Graphiques et sections principales -->
+<div class="row g-4 mb-5">
+    <!-- Graphique d'évolution -->
+    <div class="col-lg-8" data-aos="fade-right">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1 fw-bold">Évolution de la masse salariale</h5>
+                        <p class="text-muted small mb-0">Comparaison sur 6 mois</p>
+                    </div>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary rounded-pill" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-calendar-week me-1"></i> 2024
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <canvas id="payrollChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Répartition par département -->
+    <div class="col-lg-4" data-aos="fade-left">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h5 class="mb-1 fw-bold">Employés par département</h5>
+                <p class="text-muted small mb-0">Répartition actuelle</p>
+            </div>
+            <div class="card-body p-4">
+                <canvas id="departmentChart" height="220"></canvas>
+                <div class="mt-4">
+                    {% for dept in departments %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small">{{ dept.name }}</span>
+                        <div class="w-75">
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar" style="width: {{ dept.percentage }}%; background: {{ dept.color }};"></div>
+                            </div>
+                        </div>
+                        <span class="small fw-semibold">{{ dept.count }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions rapides élégantes -->
+<div class="row mb-5" data-aos="fade-up">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <h5 class="mb-4 fw-bold"><i class="fas fa-bolt text-warning me-2"></i>Actions rapides</h5>
+                <div class="row g-3">
+                    <div class="col-md-3 col-sm-6">
+                        <a href="{% url 'employee_add' %}" class="text-decoration-none">
+                            <div class="quick-action-card text-center p-3 rounded-3 transition-all">
+                                <i class="fas fa-user-plus fa-2x mb-2" style="color: var(--primary);"></i>
+                                <p class="mb-0 fw-semibold small">Ajouter employé</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <a href="{% url 'payroll_generate' %}" class="text-decoration-none">
+                            <div class="quick-action-card text-center p-3 rounded-3 transition-all">
+                                <i class="fas fa-calculator fa-2x mb-2" style="color: #28a745;"></i>
+                                <p class="mb-0 fw-semibold small">Calculer paie</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <a href="#" class="text-decoration-none">
+                            <div class="quick-action-card text-center p-3 rounded-3 transition-all">
+                                <i class="fas fa-file-excel fa-2x mb-2" style="color: #17a2b8;"></i>
+                                <p class="mb-0 fw-semibold small">Exporter IPRES</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <a href="{% url 'payroll_summary' %}" class="text-decoration-none">
+                            <div class="quick-action-card text-center p-3 rounded-3 transition-all">
+                                <i class="fas fa-print fa-2x mb-2" style="color: #fd7e14;"></i>
+                                <p class="mb-0 fw-semibold small">Imprimer bulletins</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tableau des bulletins récents version premium -->
+<div class="row" data-aos="fade-up">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h5 class="mb-1 fw-bold"><i class="fas fa-receipt text-success me-2"></i>Derniers bulletins de paie</h5>
+                    <p class="text-muted small mb-0">Historique des 5 dernières périodes</p>
+                </div>
+                <a href="{% url 'payroll_summary' %}" class="btn btn-outline-primary btn-sm rounded-pill px-4">
+                    Voir tout <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="border-0 py-3 ps-4">Matricule</th>
+                                <th class="border-0 py-3">Employé</th>
+                                <th class="border-0 py-3">Période</th>
+                                <th class="border-0 py-3">Salaire brut</th>
+                                <th class="border-0 py-3">Net à payer</th>
+                                <th class="border-0 py-3">Statut</th>
+                                <th class="border-0 py-3 pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ps in recent_payslips %}
+                            <tr>
+                                <td class="ps-4">
+                                    <span class="fw-semibold">{{ ps.employee.registration_number }}</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="rounded-circle bg-primary bg-opacity-10 p-2" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-user text-primary fa-sm"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold small">{{ ps.employee.last_name|upper }} {{ ps.employee.first_name }}</div>
+                                            <div class="text-muted small">{{ ps.employee.position|default:"-" }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark px-3 py-2 rounded-pill">
+                                        <i class="far fa-calendar-alt me-1"></i> {{ ps.period.month }}/{{ ps.period.year }}
+                                    </span>
+                                </td>
+                                <td class="fw-semibold">{{ ps.gross_taxable|floatformat:0 }} FCFA</td>
+                                <td class="text-success fw-bold">{{ ps.net_to_pay|floatformat:0 }} FCFA</td>
+                                <td>
+                                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">
+                                        <i class="fas fa-check-circle me-1"></i> Validé
+                                    </span>
+                                </td>
+                                <td class="pe-4">
+                                    <a href="#" class="btn btn-sm btn-link text-primary p-0 me-2" title="Télécharger">
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                    <a href="#" class="btn btn-sm btn-link text-secondary p-0" title="Détails">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    <i class="fas fa-inbox fa-3x mb-3 opacity-25"></i>
+                                    <p>Aucun bulletin récent. Commencez par générer une paie.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Styles additionnels spécifiques au dashboard -->
+<style>
+    .hover-lift {
+        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.1) !important;
+    }
+    
+    .quick-action-card {
+        background: var(--gray-50);
+        transition: all 0.2s ease;
+        cursor: pointer;
+        border: 1px solid transparent;
+    }
+    
+    .quick-action-card:hover {
+        background: white;
+        border-color: var(--primary);
+        transform: translateY(-3px);
+        box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    }
+    
+    .hero-welcome {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-welcome::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    .hero-welcome::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: -10%;
+        width: 200px;
+        height: 200px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    .transition-all {
+        transition: all 0.2s ease;
+    }
+    
+    .table-hover tbody tr:hover {
+        background-color: rgba(10,62,109,0.02);
+    }
+</style>
+
+<!-- Chart.js pour les graphiques -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Graphique d'évolution de la masse salariale - DONNÉES DYNAMIQUES
+        const ctx = document.getElementById('payrollChart').getContext('2d');
+        
+        // Préparer les labels et données depuis payroll_history
+        const payrollLabels = [{% for entry in payroll_history %}'{{ entry.month }}/{{ entry.year|slice:"2:" }}'{% if not forloop.last %}, {% endif %}{% endfor %}];
+        const payrollData = [{% for entry in payroll_history %}{{ entry.total|default:"0" }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: payrollLabels.length > 0 ? payrollLabels : ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin'],
+                datasets: [{
+                    label: 'Masse salariale (FCFA)',
+                    data: payrollData.length > 0 ? payrollData : [0, 0, 0, 0, 0, 0],
+                    borderColor: '#0a3e6d',
+                    backgroundColor: 'rgba(10,62,109,0.05)',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#0a3e6d',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            boxWidth: 12,
+                            usePointStyle: true
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' + context.raw.toLocaleString() + ' FCA';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0,0,0,0.05)'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Graphique des départements (si données disponibles)
+        const deptCtx = document.getElementById('departmentChart').getContext('2d');
+        const deptData = {
+            labels: [{% for dept in departments %}'{{ dept.name }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                data: [{% for dept in departments %}{{ dept.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: [
+                    '#0a3e6d',
+                    '#28a745',
+                    '#fd7e14',
+                    '#17a2b8',
+                    '#6f42c1',
+                    '#e83e8c'
+                ],
+                borderWidth: 0
+            }]
+        };
+        
+        new Chart(deptCtx, {
+            type: 'doughnut',
+            data: deptData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: {
+                                size: 11
+                            }
+                        }
+                    }
+                },
+                cutout: '65%'
+            }
+        });
+    });
+</script>
+{% endblock %}

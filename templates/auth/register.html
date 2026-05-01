@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Inscription - SenPaie{% endblock %}
+
+{% block extra_css %}
+<style>
+    .navbar, footer { display: none !important; }
+    body { background: none !important; }
+</style>
+{% endblock %}
+
+{% block auth_content %}
+<div class="auth-body">
+    <div class="auth-container">
+        <div class="auth-card fade-in-up">
+            <div class="auth-header">
+                <img src="{% static 'img/logo-senpaie.svg' %}" alt="SenPaie Logo" class="mb-2" style="height: 50px; filter: brightness(0) invert(1);">
+                <h2>Inscription</h2>
+                <p class="mb-0 text-white-50">Créez votre compte entreprise</p>
+            </div>
+            <div class="auth-body-content">
+                {% if errors %}
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                    {% for field, error_list in errors.items %}
+                        {% for error in error_list %}
+                            <li><strong>{{ field|title }}:</strong> {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'register' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="company_name" class="form-label">Nom de l'entreprise</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-building"></i></span>
+                            <input type="text" class="form-control" id="company_name" name="name" placeholder="Ex: SenService Sarl" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ninea" class="form-label">NINEA</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+                            <input type="text" class="form-control" id="ninea" name="ninea" placeholder="Numéro d'identification fiscale" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Adresse de l'entreprise</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                            <textarea class="form-control" id="address" name="address" rows="2" placeholder="Adresse complète" required></textarea>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Identifiant administrateur</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            <input type="text" class="form-control" id="username" name="username" placeholder="Choisissez un identifiant" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email professionnel</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="admin@entreprise.sn" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Mot de passe</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-key"></i></span>
+                            <input type="password" class="form-control" id="password" name="password" placeholder="Mot de passe sécurisé" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 py-2 mb-3">
+                        <i class="fas fa-check-circle me-2"></i>Créer mon compte
+                    </button>
+                    <p class="text-center small">
+                        Déjà inscrit ? <a href="{% url 'login' %}" class="text-decoration-none">Connectez-vous ici</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

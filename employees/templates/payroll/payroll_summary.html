@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SenPaie - Résumé Paie{% endblock %}
+
+{% block page_title %}Résumé des bulletins{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+<style>
+    /* Hero Section */
+    .hero-payroll {
+        background: linear-gradient(135deg, #0a3e6d 0%, #0056b3 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-payroll::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    /* Stats Cards */
+    .stat-payroll-card {
+        background: white;
+        border-radius: 20px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .stat-payroll-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px rgba(0,0,0,0.1);
+    }
+    
+    /* Table Premium */
+    .table-payroll {
+        border-collapse: separate;
+        border-spacing: 0 8px;
+    }
+    
+    .table-payroll thead th {
+        border: none;
+        background: transparent;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6c757d;
+        padding: 1rem 1rem;
+    }
+    
+    .table-payroll tbody tr {
+        background: white;
+        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        border-radius: 12px;
+    }
+    
+    .table-payroll tbody tr:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    .table-payroll tbody td {
+        padding: 1.2rem 1rem;
+        vertical-align: middle;
+        border-top: none;
+    }
+    
+    /* Action Buttons */
+    .action-btn-p {
+        width: 38px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        transition: all 0.2s ease;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-3 px-md-5">
+    <!-- Hero Section -->
+    <div class="row mb-4" data-aos="fade-up">
+        <div class="col-12">
+            <div class="hero-payroll rounded-4 p-4 p-lg-5">
+                <div class="row align-items-center">
+                    <div class="col-lg-7">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <i class="fas fa-file-invoice-dollar fa-2x text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-white mb-0 fw-bold">Gestion de la Paie</h3>
+                                <p class="text-white-50 mb-0">Historique et résumé de tous les bulletins de paie générés</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5 text-lg-end">
+                        <div class="d-flex gap-2 justify-content-lg-end flex-wrap">
+                            <a href="{% url 'payroll_generate' %}" class="btn btn-light rounded-pill px-4 shadow-sm">
+                                <i class="fas fa-plus-circle me-2"></i>Générer paie
+                            </a>
+                            <button class="btn btn-outline-light rounded-pill px-4" onclick="window.print()">
+                                <i class="fas fa-print me-2"></i>Imprimer
+                            </button>
+                            <button class="btn btn-outline-light rounded-pill px-4" onclick="exportTableToCSV('payslips-table')">
+                                <i class="fas fa-download me-2"></i>Exporter CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques Globales -->
+    <div class="row g-3 mb-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="col-md-3">
+            <div class="stat-payroll-card p-3">
+                <p class="text-muted small mb-1">Masse Salariale Nette</p>
+                <h4 class="mb-0 fw-bold" style="color: #0a3e6d;">{{ stats.total_net|floatformat:0 }} FCFA</h4>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-payroll-card p-3">
+                <p class="text-muted small mb-1">Masse Salariale Brute</p>
+                <h4 class="mb-0 fw-bold text-primary">{{ stats.total_brut|floatformat:0 }} FCFA</h4>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-payroll-card p-3">
+                <p class="text-muted small mb-1">Total IPRES Retenu</p>
+                <h4 class="mb-0 fw-bold text-info">{{ stats.total_ipres|floatformat:0 }} FCFA</h4>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-payroll-card p-3">
+                <p class="text-muted small mb-1">Total Impôt (IR)</p>
+                <h4 class="mb-0 fw-bold text-danger">{{ stats.total_ir|floatformat:0 }} FCFA</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="row" data-aos="fade-up" data-aos-delay="200">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-body p-0">
+                    <div class="p-4 border-bottom bg-light bg-opacity-50">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <div class="position-relative">
+                                    <i class="fas fa-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                                    <input type="text" id="searchInput" class="form-control rounded-pill ps-5 border-0 shadow-sm" placeholder="Rechercher un bulletin...">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table id="payslips-table" class="table table-payroll mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Matricule</th>
+                                    <th>Employé</th>
+                                    <th>Période</th>
+                                    <th>Brut Taxable</th>
+                                    <th>Net à Payer</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ps in payslips %}
+                                <tr>
+                                    <td><span class="badge bg-light text-dark border px-3 py-2 rounded-pill fw-bold">{{ ps.employee.registration_number }}</span></td>
+                                    <td>
+                                        <div class="fw-bold text-dark">{{ ps.employee.last_name|upper }} {{ ps.employee.first_name }}</div>
+                                        <small class="text-muted">{{ ps.employee.contract.job_title }}</small>
+                                    </td>
+                                    <td><span class="text-primary fw-semibold">{{ ps.period.month }}/{{ ps.period.year }}</span></td>
+                                    <td>{{ ps.gross_taxable|floatformat:0 }} FCFA</td>
+                                    <td><span class="text-success fw-bold">{{ ps.net_to_pay|floatformat:0 }} FCFA</span></td>
+                                    <td class="text-center">
+                                        <div class="d-flex gap-2 justify-content-center">
+                                            <a href="{% url 'payslip_download' ps.employee.pk %}" class="action-btn-p btn btn-success shadow-sm" title="Télécharger PDF">
+                                                <i class="fas fa-file-pdf"></i>
+                                            </a>
+                                            <button class="action-btn-p btn btn-primary shadow-sm" title="Envoyer par email" disabled>
+                                                <i class="fas fa-envelope"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+<script>
+$(document).ready(function() {
+    var table = $('#payslips-table').DataTable({
+        language: { url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json' },
+        pageLength: 10,
+        responsive: true,
+        dom: 'rtp',
+        order: [[2, 'desc']]
+    });
+    
+    $('#searchInput').on('keyup', function() {
+        table.search(this.value).draw();
+    });
+});
+
+function exportTableToCSV(tableId) {
+    const table = document.getElementById(tableId);
+    let csv = [];
+    for (let i = 0; i < table.rows.length; i++) {
+        let row = [], cols = table.rows[i].cells;
+        for (let j = 0; j < cols.length - 1; j++)
+            row.push('"' + cols[j].innerText.replace(/"/g, '""').trim() + '"');
+        csv.push(row.join(','));
+    }
+    const csvFile = new Blob(["\ufeff" + csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const downloadLink = document.createElement('a');
+    downloadLink.download = 'historique_paie.csv';
+    downloadLink.href = window.URL.createObjectURL(csvFile);
+    downloadLink.click();
+}
+</script>
+{% endblock %}

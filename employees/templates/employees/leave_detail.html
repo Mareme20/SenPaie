@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SenPaie - Détails Congé{% endblock %}
+
+{% block page_title %}Détails de la Demande{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-detail {
+        background: linear-gradient(135deg, #0a3e6d 0%, #1a5a8a 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .info-card {
+        background: white;
+        border-radius: 20px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .info-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    .workflow-step {
+        padding: 1rem;
+        border-radius: 12px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .step-pending { background: rgba(255,193,7,0.1); border-left: 4px solid #ffc107; }
+    .step-approved { background: rgba(40,167,69,0.1); border-left: 4px solid #28a745; }
+    .step-rejected { background: rgba(220,53,69,0.1); border-left: 4px solid #dc3545; }
+    
+    .action-card {
+        border-radius: 20px;
+        border: 2px solid #0a3e6d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-3 px-md-5">
+    <!-- Hero Section -->
+    <div class="row mb-4" data-aos="fade-up">
+        <div class="col-12">
+            <div class="hero-detail rounded-4 p-4 p-lg-5">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <img src="{% static 'img/logo-senpaie.svg' %}" alt="Logo" style="width: 35px; filter: brightness(0) invert(1);">
+                            </div>
+                            <div>
+                                <h3 class="text-white mb-0 fw-bold">Demande de Congé #{{ leave_request.pk }}</h3>
+                                <p class="text-white-50 mb-0">{{ leave_request.employee.last_name|upper }} {{ leave_request.employee.first_name }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                        <a href="{% url 'leave_list' %}" class="btn btn-outline-light btn-lg rounded-pill px-4">
+                            <i class="fas fa-arrow-left me-2"></i>Retour
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Colonne principale -->
+        <div class="col-lg-8">
+            <!-- Informations principales -->
+            <div class="info-card card mb-4">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="fw-bold mb-0">Informations de la demande</h5>
+                </div>
+                <div class="card-body px-4 pb-4">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <p class="text-muted small mb-1">Employé</p>
+                            <p class="fw-semibold mb-0">{{ leave_request.employee.last_name|upper }} {{ leave_request.employee.first_name }}</p>
+                            <small class="text-muted">Mat: {{ leave_request.employee.registration_number }}</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="text-muted small mb-1">Type de congé</p>
+                            <span class="badge bg-primary bg-opacity-10 text-primary fs-6">{{ leave_request.get_leave_type_display }}</span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="text-muted small mb-1">Date de début</p>
+                            <p class="fw-semibold mb-0">{{ leave_request.start_date|date:"d/m/Y" }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="text-muted small mb-1">Date de fin</p>
+                            <p class="fw-semibold mb-0">{{ leave_request.end_date|date:"d/m/Y" }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="text-muted small mb-1">Durée</p>
+                            <p class="fw-bold text-primary mb-0 fs-5">{{ leave_request.days_requested }} jour{{ leave_request.days_requested|pluralize }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="text-muted small mb-1">Statut</p>
+                            {% if leave_request.status == 'PENDING' %}
+                                <span class="badge bg-warning fs-6">En attente</span>
+                            {% elif leave_request.status == 'PENDING_MANAGER' %}
+                                <span class="badge bg-info fs-6">Validation Manager</span>
+                            {% elif leave_request.status == 'PENDING_RH' %}
+                                <span class="badge bg-primary fs-6">Validation RH</span>
+                            {% elif leave_request.status == 'APPROVED' %}
+                                <span class="badge bg-success fs-6">Approuvé</span>
+                            {% elif leave_request.status == 'REJECTED' %}
+                                <span class="badge bg-danger fs-6">Refusé</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-12">
+                            <p class="text-muted small mb-1">Motif</p>
+                            <p class="mb-0">{{ leave_request.reason|default:"-" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workflow History -->
+            <div class="info-card card mb-4">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="fw-bold mb-0">Historique des validations</h5>
+                </div>
+                <div class="card-body px-4 pb-4">
+                    {% if leave_request.manager_approved %}
+                    <div class="workflow-step step-approved mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                <strong>Validation Manager</strong>
+                            </div>
+                            <small class="text-muted">{{ leave_request.manager_approved_date|date:"d/m/Y H:i" }}</small>
+                        </div>
+                        <p class="text-muted small mb-0 mt-2">Par: {{ leave_request.manager_approved_by }}</p>
+                        {% if leave_request.manager_comment %}
+                        <p class="mb-0 mt-2"><em>Commentaire: {{ leave_request.manager_comment }}</em></p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    {% if leave_request.rh_approved %}
+                    <div class="workflow-step step-approved mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                <strong>Validation RH</strong>
+                            </div>
+                            <small class="text-muted">{{ leave_request.rh_approved_date|date:"d/m/Y H:i" }}</small>
+                        </div>
+                        <p class="text-muted small mb-0 mt-2">Par: {{ leave_request.rh_approved_by }}</p>
+                        {% if leave_request.rh_comment %}
+                        <p class="mb-0 mt-2"><em>Commentaire: {{ leave_request.rh_comment }}</em></p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    {% if leave_request.status == 'REJECTED' %}
+                    <div class="workflow-step step-rejected">
+                        <i class="fas fa-times-circle text-danger me-2"></i>
+                        <strong>Refusé</strong>
+                        {% if leave_request.rejection_reason %}
+                        <p class="mb-0 mt-2"><strong>Motif:</strong> {{ leave_request.rejection_reason }}</p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    {% if leave_request.status == 'PENDING' %}
+                    <div class="workflow-step step-pending">
+                        <i class="fas fa-clock text-warning me-2"></i>
+                        <strong>En attente de validation</strong>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Actions -->
+            {% if leave_request.status != 'APPROVED' and leave_request.status != 'REJECTED' %}
+            <div class="info-card card action-card">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="fw-bold mb-0">Traiter la demande</h5>
+                </div>
+                <div class="card-body px-4 pb-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if leave_request.status == 'PENDING' %}
+                        <div class="mb-3">
+                            <label class="form-label">Commentaire (optionnel)</label>
+                            <textarea name="comment" class="form-control" rows="3" placeholder="Ajouter un commentaire..."></textarea>
+                        </div>
+                        <button type="submit" name="action" value="approve" class="btn btn-success rounded-pill px-4 me-2">
+                            <i class="fas fa-check me-2"></i>Valider (Manager)
+                        </button>
+                        {% elif leave_request.status == 'PENDING_MANAGER' %}
+                        <div class="mb-3">
+                            <label class="form-label">Commentaire RH (optionnel)</label>
+                            <textarea name="comment" class="form-control" rows="3" placeholder="Ajouter un commentaire..."></textarea>
+                        </div>
+                        <button type="submit" name="action" value="approve" class="btn btn-success rounded-pill px-4 me-2">
+                            <i class="fas fa-check me-2"></i>Approuver définitivement
+                        </button>
+                        {% endif %}
+                        
+                        <hr>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Motif de rejet (obligatoire)</label>
+                            <textarea name="rejection_reason" class="form-control" rows="3" placeholder="Expliquer le motif du rejet..." required></textarea>
+                        </div>
+                        <button type="submit" name="action" value="reject" class="btn btn-danger rounded-pill px-4">
+                            <i class="fas fa-times me-2"></i>Rejeter
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Colonne latérale -->
+        <div class="col-lg-4">
+            <div class="info-card card">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="fw-bold mb-0">Informations Employé</h5>
+                </div>
+                <div class="card-body px-4 pb-4">
+                    <p><strong>Matricule:</strong> {{ leave_request.employee.registration_number }}</p>
+                    <p><strong>Département:</strong> 
+                        {% if leave_request.employee.contract.department %}
+                            {{ leave_request.employee.contract.department.name }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </p>
+                    <p><strong>Fonction:</strong> 
+                        {% if leave_request.employee.contract %}
+                            {{ leave_request.employee.contract.job_title }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </p>
+                    <p><strong>Email:</strong> {{ leave_request.employee.email|default:"—" }}</p>
+                    <p><strong>Téléphone:</strong> {{ leave_request.employee.phone|default:"—" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

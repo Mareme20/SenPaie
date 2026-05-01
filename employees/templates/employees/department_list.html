@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SenPaie - Départements{% endblock %}
+{% block page_title %}Organisation des départements{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-3 px-md-5">
+    <!-- Hero Section -->
+    <div class="row mb-4" data-aos="fade-up">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden" style="background: linear-gradient(135deg, #0a3e6d 0%, #1a5a8a 100%);">
+                <div class="card-body p-4 p-lg-5 position-relative">
+                    <div class="row align-items-center">
+                        <div class="col-lg-8">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div class="bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                    <img src="{% static 'img/logo-senpaie.svg' %}" alt="Logo" style="width: 35px; filter: brightness(0) invert(1);">
+                                </div>
+                                <div>
+                                    <h3 class="text-white mb-0 fw-bold">Départements</h3>
+                                    <p class="text-white-50 mb-0">Structurez votre entreprise par services</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                            <a href="{% url 'department_add' %}" class="btn btn-light btn-lg rounded-pill px-5 shadow-sm">
+                                <i class="fas fa-plus-circle me-2"></i>Nouveau département
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau des départements -->
+    <div class="row" data-aos="fade-up" data-aos-delay="200">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4 py-3 border-0">Nom du département</th>
+                                    <th class="py-3 border-0">Nombre d'employés</th>
+                                    <th class="pe-4 py-3 border-0 text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for dept in departments %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="rounded-circle bg-primary bg-opacity-10 p-2 d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
+                                                <i class="fas fa-sitemap text-primary fa-sm"></i>
+                                            </div>
+                                            <span class="fw-semibold">{{ dept.name }}</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info bg-opacity-10 text-info px-3 py-2 rounded-pill">
+                                            {{ dept.contract_set.count }} employé(s)
+                                        </span>
+                                    </td>
+                                    <td class="pe-4 text-end">
+                                        <a href="#" class="btn btn-sm btn-link text-primary p-0 me-2"><i class="fas fa-edit"></i></a>
+                                        <a href="#" class="btn btn-sm btn-link text-danger p-0"><i class="fas fa-trash-alt"></i></a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center py-5 text-muted">
+                                        <i class="fas fa-folder-open fa-3x mb-3 opacity-25"></i>
+                                        <p>Aucun département créé pour le moment.</p>
+                                        <a href="{% url 'department_add' %}" class="btn btn-primary btn-sm rounded-pill px-4">Créer le premier</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

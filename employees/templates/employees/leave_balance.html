@@ -1,0 +1,329 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SenPaie - Soldes de Congés{% endblock %}
+
+{% block page_title %}Soldes de Congés{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+<style>
+    /* Hero Section */
+    .hero-balance {
+        background: linear-gradient(135deg, #0a3e6d 0%, #1a5a8a 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-balance::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    /* Progress Bar */
+    .leave-progress {
+        height: 8px;
+        border-radius: 4px;
+        background: #e9ecef;
+        overflow: hidden;
+    }
+    
+    .leave-progress-bar {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.5s ease;
+    }
+    
+    .progress-low { background: linear-gradient(90deg, #dc3545, #ff6b6b); }
+    .progress-medium { background: linear-gradient(90deg, #ffc107, #ffda6a); }
+    .progress-high { background: linear-gradient(90deg, #28a745, #6fcf97); }
+    
+    /* Card with progress */
+    .balance-card {
+        transition: all 0.3s ease;
+    }
+    
+    .balance-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    /* Table */
+    .table-balance {
+        border-collapse: separate;
+        border-spacing: 0 8px;
+    }
+    
+    .table-balance thead th {
+        border: none;
+        background: transparent;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6c757d;
+        padding: 1rem 1rem;
+    }
+    
+    .table-balance tbody tr {
+        background: white;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        border-radius: 12px;
+    }
+    
+    .table-balance tbody tr:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    .table-balance tbody td {
+        padding: 1rem 1rem;
+        vertical-align: middle;
+        border-top: none;
+    }
+    
+    /* Status indicators */
+    .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    
+    .dot-low { background: #dc3545; }
+    .dot-medium { background: #ffc107; }
+    .dot-high { background: #28a745; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-3 px-md-5">
+    <!-- Hero Section -->
+    <div class="row mb-4" data-aos="fade-up">
+        <div class="col-12">
+            <div class="hero-balance rounded-4 p-4 p-lg-5">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <img src="{% static 'img/logo-senpaie.svg' %}" alt="Logo" style="width: 35px; filter: brightness(0) invert(1);">
+                            </div>
+                            <div>
+                                <h3 class="text-white mb-0 fw-bold">Soldes de Congés</h3>
+                                <p class="text-white-50 mb-0">Suivez et gérez les droits à congés de vos collaborateurs</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                        <a href="{% url 'leave_list' %}" class="btn btn-outline-light btn-lg rounded-pill px-4">
+                            <i class="fas fa-arrow-left me-2"></i>Retour
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques globales -->
+    <div class="row g-3 mb-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="col-md-3">
+            <div class="balance-card bg-white rounded-4 p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Total employés</p>
+                        <h3 class="mb-0 fw-bold" style="color: #0a3e6d;">{{ stats.employee_count }}</h3>
+                    </div>
+                    <div class="rounded-circle p-2" style="background: rgba(10,62,109,0.1);">
+                        <i class="fas fa-users" style="color: #0a3e6d;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="balance-card bg-white rounded-4 p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Jours acquis</p>
+                        <h3 class="mb-0 fw-bold text-primary">{{ stats.total_accrued }}</h3>
+                    </div>
+                    <div class="rounded-circle p-2" style="background: rgba(10,62,109,0.1);">
+                        <i class="fas fa-calendar-plus" style="color: #0a3e6d;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="balance-card bg-white rounded-4 p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Jours utilisés</p>
+                        <h3 class="mb-0 fw-bold" style="color: #fd7e14;">{{ stats.total_used }}</h3>
+                    </div>
+                    <div class="rounded-circle p-2" style="background: rgba(253,126,20,0.1);">
+                        <i class="fas fa-calendar-minus" style="color: #fd7e14;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="balance-card bg-white rounded-4 p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Jours restants</p>
+                        <h3 class="mb-0 fw-bold text-success">{{ stats.total_remaining }}</h3>
+                    </div>
+                    <div class="rounded-circle p-2" style="background: rgba(40,167,69,0.1);">
+                        <i class="fas fa-calendar-check" style="color: #28a745;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau des Soldes -->
+    <div class="row" data-aos="fade-up" data-aos-delay="200">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table id="balance-table" class="table table-balance mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Employé</th>
+                                    <th>Service</th>
+                                    <th>Acquis</th>
+                                    <th>Utilisés</th>
+                                    <th>Restants</th>
+                                    <th>Progression</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for emp in employees %}
+                                {% with balance=emp.leave_balance %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px;">
+                                                <span class="fw-bold text-primary text-uppercase">{{ emp.last_name|slice:":1" }}{{ emp.first_name|slice:":1" }}</span>
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold">{{ emp.last_name|upper }} {{ emp.first_name }}</div>
+                                                <small class="text-muted">Mat: {{ emp.registration_number }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if emp.contract.department %}
+                                            <span class="badge bg-light text-dark">{{ emp.contract.department.name }}</span>
+                                        {% else %}
+                                            <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-primary">{{ balance.accrued_days }} jours</span>
+                                    </td>
+                                    <td>
+                                        <span style="color: #fd7e14;">{{ balance.used_days }} jours</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="fw-bold {% if balance.remaining_days <= 3 %}text-danger{% elif balance.remaining_days <= 10 %}text-warning{% else %}text-success{% endif %}">
+                                                {{ balance.remaining_days }} jours
+                                            </span>
+                                            <span class="status-dot {% if balance.remaining_days <= 3 %}dot-low{% elif balance.remaining_days <= 10 %}dot-medium{% else %}dot-high{% endif %}"></span>
+                                        </div>
+                                    </td>
+<td style="min-width: 150px;">
+                                        {% if balance.accrued_days > 0 %}
+                                        <div class="leave-progress">
+                                            <div class="leave-progress-bar {% if balance.remaining_days <= 3 %}progress-low{% elif balance.remaining_days <= 10 %}progress-medium{% else %}progress-high{% endif %}" 
+                                                 style="width: {{ balance.percent_used }}%"></div>
+                                        </div>
+                                        <small class="text-muted">{{ balance.percent_used }}% utilisé</small>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <button class="btn btn-sm btn-outline-primary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#editBalanceModal{{ emp.id }}">
+                                            <i class="fas fa-edit me-1"></i>Modifier
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Modal pour modifier le solde -->
+                                <div class="modal fade" id="editBalanceModal{{ emp.id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content rounded-4">
+                                            <div class="modal-header border-0 pt-4 px-4">
+                                                <h5 class="modal-title fw-bold">Modifier le solde - {{ emp.last_name }} {{ emp.first_name }}</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <form method="post" action="{% url 'leave_balance_update' balance.pk %}">
+                                                {% csrf_token %}
+                                                <div class="modal-body px-4">
+                                                    <div class="row g-3">
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Jours acquis</label>
+                                                            <input type="number" name="accrued_days" class="form-control" value="{{ balance.accrued_days }}" min="0" step="0.5">
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Jours utilisés</label>
+                                                            <input type="number" name="used_days" class="form-control" value="{{ balance.used_days }}" min="0" step="0.5">
+                                                        </div>
+                                                    </div>
+                                                    <div class="alert alert-info mt-3">
+                                                        <i class="fas fa-info-circle me-2"></i>
+                                                        <strong>Restants:</strong> {{ balance.accrued_days }} - {{ balance.used_days }} = <span class="fw-bold">{{ balance.remaining_days }} jours</span>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer border-0 pb-4 px-4">
+                                                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Annuler</button>
+                                                    <button type="submit" class="btn btn-primary rounded-pill px-4">Enregistrer</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endwith %}
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-5">
+                                        <i class="fas fa-users-slash fa-4x text-muted mb-3 opacity-25"></i>
+                                        <h5 class="text-muted">Aucun employé avec solde</h5>
+                                        <p class="text-muted small">Ajoutez des employés pour voir leurs soldes</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+<script>
+$(document).ready(function() {
+    $('#balance-table').DataTable({
+        language: { url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json' },
+        pageLength: 10,
+        order: [[4, 'desc']],  // Sort by remaining days
+        dom: 'rtp'
+    });
+});
+</script>
+{% endblock %}

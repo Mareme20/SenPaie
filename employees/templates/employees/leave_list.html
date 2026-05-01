@@ -1,0 +1,380 @@
+ pas en coherence avec les autres page di{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SenPaie - Congés{% endblock %}
+
+{% block page_title %}Demandes de Congés{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+<style>
+    /* Hero Section - Uniforme avec les autres modules */
+    .hero-leave {
+        background: linear-gradient(135deg, #0a3e6d 0%, #1a5a8a 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-leave::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    /* Stats Cards */
+    .stat-leave-card {
+        background: white;
+        border-radius: 20px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0,0,0,0.05);
+        cursor: pointer;
+    }
+    
+    .stat-leave-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px rgba(0,0,0,0.1);
+    }
+    
+    /* Table Premium */
+    .table-leave {
+        border-collapse: separate;
+        border-spacing: 0 8px;
+    }
+    
+    .table-leave thead th {
+        border: none;
+        background: transparent;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6c757d;
+        padding: 1rem 1rem;
+    }
+    
+    .table-leave tbody tr {
+        background: white;
+        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        border-radius: 12px;
+    }
+    
+    .table-leave tbody tr:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    .table-leave tbody td {
+        padding: 1rem 1rem;
+        vertical-align: middle;
+        border-top: none;
+    }
+    
+    /* Badges */
+    .badge-premium {
+        padding: 6px 14px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        border-radius: 30px;
+    }
+    
+    .badge-pending { background: rgba(255,193,7,0.15); color: #ffc107; }
+    .badge-manager { background: rgba(23,162,184,0.15); color: #17a2b8; }
+    .badge-rh { background: rgba(111,66,193,0.15); color: #6f42c1; }
+    .badge-approved { background: rgba(40,167,69,0.15); color: #28a745; }
+    .badge-rejected { background: rgba(220,53,69,0.15); color: #dc3545; }
+    
+    /* Action Buttons */
+    .action-btn {
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+        background: transparent;
+        border: none;
+    }
+    
+    .btn-view:hover { background: rgba(23,162,184,0.1); color: #17a2b8; }
+    .btn-process:hover { background: rgba(40,167,69,0.1); color: #28a745; }
+    
+    /* Filter Pills */
+    .filter-pill {
+        padding: 8px 16px;
+        border-radius: 30px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    
+    .filter-pill:hover, .filter-pill.active {
+        background: #0a3e6d;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-3 px-md-5">
+    <!-- Hero Section -->
+    <div class="row mb-4" data-aos="fade-up">
+        <div class="col-12">
+            <div class="hero-leave rounded-4 p-4 p-lg-5">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <img src="{% static 'img/logo-senpaie.svg' %}" alt="Logo" style="width: 35px; filter: brightness(0) invert(1);">
+                            </div>
+                            <div>
+                                <h3 class="text-white mb-0 fw-bold">Demandes de Congés</h3>
+                                <p class="text-white-50 mb-0">Gérez les demandes et soldes de congés de vos collaborateurs</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                        <a href="{% url 'leave_add' %}" class="btn btn-light btn-lg rounded-pill px-5 shadow-sm">
+                            <i class="fas fa-plus-circle me-2"></i>Nouvelle demande
+                        </a>
+                        <a href="{% url 'leave_balance' %}" class="btn btn-outline-light btn-lg rounded-pill px-4 ms-2">
+                            <i class="fas fa-calendar-check me-2"></i>Soldes
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="row g-3 mb-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="col-md-2">
+            <div class="stat-leave-card p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">En attente</p>
+                        <h3 class="mb-0 fw-bold text-warning">{{ stats.pending }}</h3>
+                    </div>
+                    <div class="rounded-circle p-2" style="background: rgba(255,193,7,0.1);">
+                        <i class="fas fa-hourglass-half" style="color: #ffc107;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-leave-card p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Validation Manager</p>
+                        <h3 class="mb-0 fw-bold" style="color: #17a2b8;">{{ stats.pending_manager }}</h3>
+                    </div>
+                    <div class="rounded-circle p-2" style="background: rgba(23,162,184,0.1);">
+                        <i class="fas fa-user-tie" style="color: #17a2b8;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-leave-card p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Validation RH</p>
+                        <h3 class="mb-0 fw-bold" style="color: #6f42c1;">{{ stats.pending_rh }}</h3>
+                    </div>
+                    <div class="rounded-circle p-2" style="background: rgba(111,66,193,0.1);">
+                        <i class="fas fa-building" style="color: #6f42c1;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-leave-card p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Approuvés</p>
+                        <h3 class="mb-0 fw-bold text-success">{{ stats.approved }}</h3>
+                    </div>
+                    <div class="rounded-circle p-2" style="background: rgba(40,167,69,0.1);">
+                        <i class="fas fa-check-circle" style="color: #28a745;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-leave-card p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Refusés</p>
+                        <h3 class="mb-0 fw-bold text-danger">{{ stats.rejected }}</h3>
+                    </div>
+                    <div class="rounded-circle p-2" style="background: rgba(220,53,69,0.1);">
+                        <i class="fas fa-times-circle" style="color: #dc3545;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="row mb-4" data-aos="fade-up" data-aos-delay="150">
+        <div class="col-12">
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{% url 'leave_list' %}" class="filter-pill text-decoration-none {% if not status_filter %}active bg-dark text-white{% else %}bg-light text-dark{% endif %}">
+                    Tous
+                </a>
+                <a href="{% url 'leave_list' %}?status=PENDING" class="filter-pill text-decoration-none {% if status_filter == 'PENDING' %}active bg-dark text-white{% else %}bg-light text-dark{% endif %}">
+                    En attente
+                </a>
+                <a href="{% url 'leave_list' %}?status=PENDING_MANAGER" class="filter-pill text-decoration-none {% if status_filter == 'PENDING_MANAGER' %}active bg-dark text-white{% else %}bg-light text-dark{% endif %}">
+                    Manager
+                </a>
+                <a href="{% url 'leave_list' %}?status=PENDING_RH" class="filter-pill text-decoration-none {% if status_filter == 'PENDING_RH' %}active bg-dark text-white{% else %}bg-light text-dark{% endif %}">
+                    RH
+                </a>
+                <a href="{% url 'leave_list' %}?status=APPROVED" class="filter-pill text-decoration-none {% if status_filter == 'APPROVED' %}active bg-dark text-white{% else %}bg-light text-dark{% endif %}">
+                    Approuvés
+                </a>
+                <a href="{% url 'leave_list' %}?status=REJECTED" class="filter-pill text-decoration-none {% if status_filter == 'REJECTED' %}active bg-dark text-white{% else %}bg-light text-dark{% endif %}">
+                    Refusés
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="row" data-aos="fade-up" data-aos-delay="200">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table id="leave-table" class="table table-leave mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Employé</th>
+                                    <th>Type</th>
+                                    <th>Période</th>
+                                    <th>Durée</th>
+                                    <th>Statut</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for leave in leave_requests %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px;">
+                                                <span class="fw-bold text-primary text-uppercase">{{ leave.employee.last_name|slice:":1" }}{{ leave.employee.first_name|slice:":1" }}</span>
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold">{{ leave.employee.last_name|upper }} {{ leave.employee.first_name }}</div>
+                                                <small class="text-muted">Mat: {{ leave.employee.registration_number }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">{{ leave.get_leave_type_display }}</span>
+                                    </td>
+                                    <td>
+                                        <div>{{ leave.start_date|date:"d/m/Y" }} - {{ leave.end_date|date:"d/m/Y" }}</div>
+                                        <small class="text-muted">Créé le {{ leave.created_at|date:"d/m/Y" }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-primary">{{ leave.days_requested }} jour{{ leave.days_requested|pluralize }}</span>
+                                    </td>
+                                    <td>
+                                        {% if leave.status == 'PENDING' %}
+                                            <span class="badge-premium badge-pending">
+                                                <i class="fas fa-clock me-1"></i> En attente
+                                            </span>
+                                        {% elif leave.status == 'PENDING_MANAGER' %}
+                                            <span class="badge-premium badge-manager">
+                                                <i class="fas fa-user-tie me-1"></i> Manager
+                                            </span>
+                                        {% elif leave.status == 'PENDING_RH' %}
+                                            <span class="badge-premium badge-rh">
+                                                <i class="fas fa-building me-1"></i> RH
+                                            </span>
+                                        {% elif leave.status == 'APPROVED' %}
+                                            <span class="badge-premium badge-approved">
+                                                <i class="fas fa-check-circle me-1"></i> Approuvé
+                                            </span>
+                                        {% elif leave.status == 'REJECTED' %}
+                                            <span class="badge-premium badge-rejected">
+                                                <i class="fas fa-times-circle me-1"></i> Refusé
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex gap-2 justify-content-center">
+                                            <a href="{% url 'leave_detail' leave.pk %}" class="action-btn btn-view" title="Voir détails">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            {% if leave.status != 'APPROVED' and leave.status != 'REJECTED' %}
+                                            <a href="{% url 'leave_approve' leave.pk %}" class="action-btn btn-process text-success" title="Traiter">
+                                                <i class="fas fa-check"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-5">
+                                        <div class="empty-state">
+                                            <i class="fas fa-calendar-minus fa-4x text-muted mb-3 opacity-25"></i>
+                                            <h5 class="text-muted">Aucune demande de congés</h5>
+                                            <p class="text-muted small">Les demandes de congés apparaîtront ici</p>
+                                            <a href="{% url 'leave_add' %}" class="btn btn-primary rounded-pill mt-2">
+                                                <i class="fas fa-plus me-1"></i>Créer une demande
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+<script>
+$(document).ready(function() {
+    $('#leave-table').DataTable({
+        language: {
+            url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json',
+            emptyTable: "Aucune demande de congés",
+            lengthMenu: "Afficher _MENU_ entrées",
+            info: "Affichage de _START_ à _END_ sur _TOTAL_ demandes"
+        },
+        pageLength: 10,
+        responsive: true,
+        columns: [
+            null,
+            null,
+            null,
+            null,
+            null,
+            { orderable: false }
+        ],
+        order: [[2, 'desc']],
+        dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>rt<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>'
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Répertoire des Employés</title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 10px; }
+        .header { text-align: center; margin-bottom: 20px; }
+        .company-name { font-size: 18px; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { border: 1px solid #000; padding: 4px; text-align: left; font-size: 9px; }
+        th { background-color: #f0f0f0; }
+        .footer { margin-top: 20px; text-align: center; font-size: 9px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="company-name">{{ company.name }}</div>
+        <div>RÉPERTOIRE DES EMPLOYÉS</div>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Matricule</th>
+                <th>Nom</th>
+                <th>Email</th>
+                <th>Téléphone</th>
+                <th>NIN</th>
+                <th>Fonction</th>
+                <th>Département</th>
+                <th>Date Entrée</th>
+                <th>Type Contrat</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emp in employees %}
+            <tr>
+                <td>{{ emp.registration_number }}</td>
+                <td>{{ emp.name }}</td>
+                <td>{{ emp.email }}</td>
+                <td>{{ emp.phone }}</td>
+                <td>{{ emp.nin }}</td>
+                <td>{{ emp.job_title }}</td>
+                <td>{{ emp.department }}</td>
+                <td>{{ emp.start_date }}</td>
+                <td>{{ emp.contract_type }}</td>
+                <td>{{ emp.is_active }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="footer">
+        Généré le {{ generated_date }} par SenPaie - Total: {{ employees|length }} employés
+    </div>
+</body>
+</html>

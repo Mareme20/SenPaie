@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>État Mensuel de Paie</title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 10px; }
+        .header { text-align: center; margin-bottom: 20px; }
+        .company-name { font-size: 18px; font-weight: bold; }
+        .report-title { font-size: 14px; margin: 10px 0; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { border: 1px solid #000; padding: 4px; text-align: right; font-size: 9px; }
+        th { background-color: #f0f0f0; }
+        .text-left { text-align: left; }
+        .totals { font-weight: bold; background-color: #e0e0e0; }
+        .footer { margin-top: 20px; text-align: center; font-size: 9px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="company-name">{{ company.name }}</div>
+        <div class="report-title">ÉTAT MENSUEL DE PAIE - {{ period }}</div>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th class="text-left">Matricule</th>
+                <th class="text-left">Nom</th>
+                <th class="text-left">Fonction</th>
+                <th class="text-left">Département</th>
+                <th>Salaire Base</th>
+                <th>Absences</th>
+                <th>Heures Sup</th>
+                <th>Indemnités</th>
+                <th>Brut Imposable</th>
+                <th>IPRES</th>
+                <th>IR</th>
+                <th>Transport</th>
+                <th>Net à Payer</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emp in employees %}
+            <tr>
+                <td class="text-left">{{ emp.registration_number }}</td>
+                <td class="text-left">{{ emp.name }}</td>
+                <td class="text-left">{{ emp.job_title }}</td>
+                <td class="text-left">{{ emp.department }}</td>
+                <td>{{ emp.base_salary|floatformat:0 }}</td>
+                <td>{{ emp.absence_deduction|floatformat:0 }}</td>
+                <td>{{ emp.overtime|floatformat:0 }}</td>
+<td>{{ emp.other_allowances|floatformat:0 }}</td>
+                <td>{{ emp.gross_taxable|floatformat:0 }}</td>
+                <td>{{ emp.ipres_employee|floatformat:0 }}</td>
+                <td>{{ emp.ir_amount|floatformat:0 }}</td>
+                <td>{{ emp.transport|floatformat:0 }}</td>
+                <td>{{ emp.net_to_pay|floatformat:0 }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="totals">
+                <td colspan="4" class="text-left">TOTAUX</td>
+                <td>{{ totals.base_salary|floatformat:0 }}</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>{{ totals.gross_taxable|floatformat:0 }}</td>
+                <td>{{ totals.ipres|floatformat:0 }}</td>
+                <td>{{ totals.ir|floatformat:0 }}</td>
+                <td>{{ totals.transport|floatformat:0 }}</td>
+                <td>{{ totals.net|floatformat:0 }}</td>
+            </tr>
+        </tbody>
+    </table>
+    
+    <div class="footer">
+        Généré le {{ generated_date }} par SenPaie
+    </div>
+</body>
+</html>

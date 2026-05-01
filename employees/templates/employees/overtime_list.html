@@ -1,0 +1,283 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SenPaie - Heures Supplémentaires{% endblock %}
+
+{% block page_title %}Heures supplémentaires{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+<style>
+    /* Hero Section - Uniforme avec les autres modules */
+    .hero-overtime {
+        background: linear-gradient(135deg, #0a3e6d 0%, #1a5a8a 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-overtime::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    /* Stats Cards */
+    .stat-overtime-card {
+        background: white;
+        border-radius: 20px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0,0,0,0.05);
+        cursor: pointer;
+    }
+    
+    .stat-overtime-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px rgba(0,0,0,0.1);
+    }
+    
+    /* Table Premium */
+    .table-overtime {
+        border-collapse: separate;
+        border-spacing: 0 8px;
+    }
+    
+    .table-overtime thead th {
+        border: none;
+        background: transparent;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6c757d;
+        padding: 1rem 1rem;
+    }
+    
+    .table-overtime tbody tr {
+        background: white;
+        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        border-radius: 12px;
+    }
+    
+    .table-overtime tbody tr:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    .table-overtime tbody td {
+        padding: 1rem 1rem;
+        vertical-align: middle;
+        border-top: none;
+    }
+    
+    /* Badges */
+    .badge-premium {
+        padding: 6px 14px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        border-radius: 30px;
+    }
+    
+    /* Action Buttons */
+    .action-btn {
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+        background: transparent;
+        border: none;
+    }
+    
+    .btn-edit:hover { background: rgba(10,62,109,0.1); color: #0a3e6d; }
+    .btn-delete:hover { background: rgba(220,53,69,0.1); color: #dc3545; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-3 px-md-5">
+    <!-- Hero Section -->
+    <div class="row mb-4" data-aos="fade-up">
+        <div class="col-12">
+            <div class="hero-overtime rounded-4 p-4 p-lg-5">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <img src="{% static 'img/logo-senpaie.svg' %}" alt="Logo" style="width: 35px; filter: brightness(0) invert(1);">
+                            </div>
+                            <div>
+                                <h3 class="text-white mb-0 fw-bold">Heures supplémentaires</h3>
+                                <p class="text-white-50 mb-0">Gérez les heures de travail additionnelles de vos collaborateurs</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <a href="{% url 'overtime_add' %}" class="btn btn-light btn-lg rounded-pill px-5 shadow-sm">
+                            <i class="fas fa-plus-circle me-2"></i>Nouvelle saisie
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="row g-3 mb-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="col-md-4">
+            <div class="stat-overtime-card p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Total heures cumulées</p>
+                        <h3 class="mb-0 fw-bold" style="color: #0a3e6d;">{{ stats.total_hours|default:"0" }}h</h3>
+                    </div>
+                    <div class="rounded-circle p-2" style="background: rgba(10,62,109,0.1);">
+                        <i class="fas fa-clock" style="color: #0a3e6d;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-overtime-card p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">En attente de paiement</p>
+                        <h3 class="mb-0 fw-bold text-warning">{{ stats.pending_count|default:"0" }}</h3>
+                    </div>
+                    <div class="rounded-circle p-2" style="background: rgba(255,193,7,0.1);">
+                        <i class="fas fa-hourglass-half" style="color: #ffc107;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-overtime-card p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Déjà payées</p>
+                        <h3 class="mb-0 fw-bold text-success">{{ stats.paid_count|default:"0" }}</h3>
+                    </div>
+                    <div class="rounded-circle p-2" style="background: rgba(40,167,69,0.1);">
+                        <i class="fas fa-check-double" style="color: #28a745;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="row" data-aos="fade-up" data-aos-delay="200">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table id="overtime-table" class="table table-overtime mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Employé</th>
+                                    <th>Date</th>
+                                    <th>Durée</th>
+                                    <th>Taux</th>
+                                    <th>Statut</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ot in overtimes %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px;">
+                                                <span class="fw-bold text-primary text-uppercase">{{ ot.employee.last_name|slice:":1" }}{{ ot.employee.first_name|slice:":1" }}</span>
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold">{{ ot.employee.last_name|upper }} {{ ot.employee.first_name }}</div>
+                                                <small class="text-muted">Mat: {{ ot.employee.registration_number }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ ot.date_performed|date:"d/m/Y" }}</td>
+                                    <td><span class="fw-bold text-primary">{{ ot.hours_count }}h</span></td>
+                                    <td><span class="badge bg-light text-dark border">{{ ot.get_rate_display }}</span></td>
+                                    <td>
+                                        {% if ot.is_paid %}
+                                            <span class="badge-premium bg-success bg-opacity-10 text-success">
+                                                <i class="fas fa-check-circle me-1"></i> Payé
+                                            </span>
+                                        {% else %}
+                                            <span class="badge-premium bg-warning bg-opacity-10 text-warning">
+                                                <i class="fas fa-clock me-1"></i> À payer
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex gap-2 justify-content-center">
+                                            <a href="{% url 'overtime_edit' ot.id %}" class="action-btn btn-edit" title="Modifier">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button class="action-btn btn-delete text-danger" title="Supprimer" onclick="confirmDeleteOT({{ ot.id }})">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal SUPPRESSION -->
+<div class="modal fade" id="deleteOTModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <div class="modal-body text-center p-4">
+                <i class="fas fa-exclamation-circle fa-4x text-danger mb-3"></i>
+                <h5 class="fw-bold">Confirmer la suppression</h5>
+                <p class="text-muted">Voulez-vous vraiment supprimer cet enregistrement ?</p>
+                <form method="post" action="" id="deleteOTForm">
+                    {% csrf_token %}
+                    <div class="d-flex gap-3 justify-content-center mt-4">
+                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-danger rounded-pill px-4">Supprimer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+<script>
+$(document).ready(function() {
+    $('#overtime-table').DataTable({
+        language: { url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json' },
+        pageLength: 10,
+        order: [[1, 'desc']],
+        dom: 'rtp'
+    });
+});
+
+function confirmDeleteOT(id) {
+    const url = "{% url 'overtime_delete' 0 %}".replace('0', id);
+    $('#deleteOTForm').attr('action', url);
+    new bootstrap.Modal(document.getElementById('deleteOTModal')).show();
+}
+</script>
+{% endblock %}

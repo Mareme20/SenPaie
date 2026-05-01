@@ -1,0 +1,532 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SenPaie - Liste des Employés{% endblock %}
+
+{% block page_title %}Annuaire des employés{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+<style>
+    /* Hero Section */
+    .hero-employees {
+        background: linear-gradient(135deg, #0a3e6d 0%, #1a5a8a 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-employees::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    .hero-employees::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: -5%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255,255,255,0.03);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    /* Stats Cards */
+    .stat-card-mini {
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .stat-card-mini:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+    }
+    
+    /* Filter Bar */
+    .filter-bar {
+        background: white;
+        border-radius: 16px;
+        backdrop-filter: blur(10px);
+    }
+    
+    /* Table Premium */
+    .table-employees {
+        border-collapse: separate;
+        border-spacing: 0 8px;
+    }
+    
+    .table-employees thead th {
+        border: none;
+        background: transparent;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6c757d;
+        padding: 1rem 1rem;
+    }
+    
+    .table-employees tbody tr {
+        background: white;
+        transition: all 0.2s ease;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        cursor: pointer;
+    }
+    
+    .table-employees tbody tr:hover {
+        transform: scale(1.01);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+        background: white;
+    }
+    
+    .table-employees tbody td {
+        padding: 1rem 1rem;
+        vertical-align: middle;
+        border-top: none;
+    }
+    
+    /* Avatar */
+    .avatar-employee {
+        width: 44px;
+        height: 44px;
+        background: linear-gradient(135deg, #0a3e6d, #1a5a8a);
+        transition: all 0.2s ease;
+    }
+    
+    /* Badges */
+    .badge-contract {
+        padding: 6px 14px;
+        font-weight: 500;
+        font-size: 0.75rem;
+    }
+    
+    /* Action Buttons */
+    .action-btn {
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+        background: transparent;
+        border: none;
+    }
+    
+    .action-btn:hover {
+        transform: translateY(-2px);
+    }
+    
+    .action-btn-edit:hover {
+        background: rgba(10,62,109,0.1);
+        color: #0a3e6d;
+    }
+    
+    .action-btn-view:hover {
+        background: rgba(23,162,184,0.1);
+        color: #17a2b8;
+    }
+    
+    .action-btn-delete:hover {
+        background: rgba(220,53,69,0.1);
+        color: #dc3545;
+    }
+    
+    /* DataTables customization */
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        padding: 0.4rem 0.8rem;
+        margin: 0 3px;
+        border-radius: 10px;
+        border: none;
+        background: #f8f9fa;
+        color: #495057;
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+        background: #0a3e6d;
+        color: white !important;
+        box-shadow: 0 2px 8px rgba(10,62,109,0.3);
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+        background: #e9ecef;
+        border: none;
+        color: #0a3e6d;
+    }
+    
+    .dataTables_info {
+        font-size: 0.85rem;
+        color: #6c757d;
+        padding-top: 1rem;
+    }
+    
+    /* Search input premium */
+    .search-premium {
+        border: 1px solid #e1e5ea;
+        border-radius: 12px;
+        padding: 0.6rem 1rem;
+        transition: all 0.2s ease;
+    }
+    
+    .search-premium:focus {
+        border-color: #0a3e6d;
+        box-shadow: 0 0 0 3px rgba(10,62,109,0.1);
+        outline: none;
+    }
+    
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+    
+    /* Loading skeleton */
+    .skeleton-loader {
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s infinite;
+    }
+    
+    @keyframes loading {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-3 px-md-5">
+    <!-- Hero Section avec statistiques -->
+    <div class="row mb-4" data-aos="fade-up">
+        <div class="col-12">
+            <div class="hero-employees rounded-4 p-4 p-lg-5 position-relative overflow-hidden">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <img src="{% static 'img/logo-senpaie.svg' %}" alt="Logo" style="width: 35px; filter: brightness(0) invert(1);">
+                            </div>
+                            <div>
+                                <h3 class="text-white mb-0 fw-bold">Annuaire des employés</h3>
+                                <p class="text-white-50 mb-0">Gérez toutes les informations de votre équipe</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                        <a href="{% url 'employee_add' %}" class="btn btn-light btn-lg rounded-pill px-5 shadow-sm">
+                            <i class="fas fa-plus-circle me-2"></i>Nouvel employé
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cartes de statistiques rapides -->
+    <div class="row g-3 mb-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card-mini bg-white rounded-4 p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Total employés</p>
+                        <h3 class="mb-0 fw-bold" style="color: #0a3e6d;">{{ employees|length }}</h3>
+                    </div>
+                    <div class="rounded-circle p-2" style="background: rgba(10,62,109,0.1);">
+                        <i class="fas fa-users" style="color: #0a3e6d;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card-mini bg-white rounded-4 p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Employés actifs</p>
+<h3 class="mb-0 fw-bold text-success">{{ active_count|default:"0" }}</h3>
+                    </div>
+                    <div class="rounded-circle p-2" style="background: rgba(40,167,69,0.1);">
+                        <i class="fas fa-check-circle" style="color: #28a745;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card-mini bg-white rounded-4 p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">CDI / CDD</p>
+                        <h3 class="mb-0 fw-bold" style="color: #fd7e14;">{{ cdi_count|default:"0" }} / {{ cdd_count|default:"0" }}</h3>
+                    </div>
+                    <div class="rounded-circle p-2" style="background: rgba(253,126,20,0.1);">
+                        <i class="fas fa-file-signature" style="color: #fd7e14;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card-mini bg-white rounded-4 p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Masse salariale</p>
+                        <h5 class="mb-0 fw-bold">{{ total_salary|floatformat:0|default:"0" }} FCFA</h5>
+                    </div>
+                    <div class="rounded-circle p-2" style="background: rgba(23,162,184,0.1);">
+                        <i class="fas fa-money-bill-wave" style="color: #17a2b8;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau principal -->
+    <div class="row" data-aos="fade-up" data-aos-delay="200">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-body p-0">
+                    <!-- Barre de filtres -->
+                    <div class="filter-bar p-4 border-bottom">
+                        <div class="row align-items-center g-3">
+                            <div class="col-md-5">
+                                <div class="position-relative">
+                                    <i class="fas fa-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted" style="font-size: 0.9rem;"></i>
+                                    <input type="text" id="searchInput" class="search-premium form-control ps-5" placeholder="Rechercher par nom, matricule, poste ou email...">
+                                </div>
+                            </div>
+<div class="col-md-3">
+                                <select id="departmentFilter" class="form-select search-premium" onchange="window.location.href='?department='+this.value">
+                                    <option value="">Tous les départements</option>
+                                    {% for dept in departments %}
+                                    <option value="{{ dept.id }}" {% if current_department == dept.id %}selected{% endif %}>{{ dept.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select id="contractFilter" class="form-select search-premium">
+                                    <option value="">Tous les contrats</option>
+                                    <option value="CDI">CDI</option>
+                                    <option value="CDD">CDD</option>
+                                    <option value="Stage">Stage</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 text-md-end">
+                                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">
+                                    <i class="fas fa-chart-simple me-1"></i> {{ employees|length }} employés
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tableau responsive -->
+                    <div class="table-responsive">
+                        <table id="employees-table" class="table table-employees mb-0">
+<thead>
+                                <tr>
+                                    <th>Matricule</th>
+                                    <th>Employé</th>
+                                    <th>Département</th>
+                                    <th>Poste</th>
+                                    <th>Contrat</th>
+                                    <th>Salaire de base</th>
+                                    <th>Statut</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for emp in employees %}
+                                <tr>
+                                    <td class="fw-semibold">{{ emp.registration_number }}</td>
+<td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="avatar-employee rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
+                                                <span class="fw-bold fs-6">
+                                                    {{ emp.first_name|slice:":1" }}{{ emp.last_name|slice:":1" }}
+                                                </span>
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold">{{ emp.last_name|upper }} {{ emp.first_name }}</div>
+                                                <small class="text-muted">{{ emp.email|default:"Aucun email" }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if emp.contract.department %}
+                                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill">{{ emp.contract.department.name }}</span>
+                                        {% else %}
+                                            <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span>{{ emp.contract.job_title|default:"Non défini" }}</span>
+                                    </td>
+                                    <td>
+                                        {% if emp.contract.contract_type == 'CDI' %}
+                                            <span class="badge bg-info bg-opacity-10 text-info rounded-pill badge-contract">
+                                                <i class="fas fa-infinity me-1"></i> CDI
+                                            </span>
+                                        {% elif emp.contract.contract_type == 'CDD' %}
+                                            <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill badge-contract">
+                                                <i class="fas fa-calendar-alt me-1"></i> CDD
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill badge-contract">
+                                                {{ emp.contract.contract_type|default:"N/A" }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">{{ emp.contract.base_salary|floatformat:0|default:"0" }} FCFA</div>
+                                        <small class="text-muted">Brut mensuel</small>
+                                    </td>
+                                    <td>
+                                        {% if emp.is_active %}
+                                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-2">
+                                                <i class="fas fa-circle me-1" style="font-size: 0.6rem;"></i> Actif
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-2">
+                                                <i class="fas fa-circle me-1" style="font-size: 0.6rem;"></i> Inactif
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex gap-2 justify-content-center">
+                                            <a href="{% url 'employee_edit' emp.id %}" class="action-btn action-btn-edit" title="Modifier">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+<a href="{% url 'employee_detail' emp.id %}" class="action-btn action-btn-view" title="Voir détails">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+{% if emp.is_active %}
+                                            <a href="{% url 'employee_toggle_status' emp.id %}" class="action-btn action-btn-delete" title="Désactiver" onclick="return confirm('Voulez-vous vraiment désactiver {{ emp.first_name }} {{ emp.last_name }} ?')">
+                                                <i class="fas fa-user-slash"></i>
+                                            </a>
+                                            {% else %}
+                                            <a href="{% url 'employee_toggle_status' emp.id %}" class="action-btn action-btn-edit" title="Activer" onclick="return confirm('Voulez-vous vraiment réactiver {{ emp.first_name }} {{ emp.last_name }} ?')">
+                                                <i class="fas fa-user-check"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+<tr>
+                                    <td colspan="8" class="text-center py-5">
+                                        <div class="empty-state">
+                                            <i class="fas fa-users-slash fa-4x text-muted mb-3 opacity-25"></i>
+                                            <h5 class="text-muted">Aucun employé trouvé</h5>
+                                            <p class="text-muted small">Commencez par ajouter votre premier employé</p>
+                                            <a href="{% url 'employee_add' %}" class="btn btn-primary rounded-pill mt-2">
+                                                <i class="fas fa-plus me-1"></i>Ajouter un employé
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation -->
+<div class="modal fade" id="deactivateModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">Confirmer la désactivation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4">
+                <div class="text-center mb-3">
+                    <i class="fas fa-exclamation-triangle fa-3x text-warning"></i>
+                </div>
+                <p class="text-center mb-0">Êtes-vous sûr de vouloir désactiver <strong id="employeeName"></strong> ?</p>
+                <p class="text-muted small text-center mt-2">Cette action peut être annulée ultérieurement.</p>
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-danger rounded-pill px-4" id="confirmDeactivateBtn">
+                    <i class="fas fa-user-slash me-1"></i>Désactiver
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+<script>
+let currentEmployeeId = null;
+
+$(document).ready(function() {
+    var table = $('#employees-table').DataTable({
+        language: {
+            url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json',
+            searchPlaceholder: "Rechercher..."
+        },
+        pageLength: 10,
+        responsive: true,
+        order: [[0, 'asc']],
+        dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>rt<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+        language: {
+            lengthMenu: "Afficher _MENU_ entrées",
+            info: "Affichage de _START_ à _END_ sur _TOTAL_ employés",
+            emptyTable: "Aucun employé trouvé"
+        }
+    });
+    
+    // Recherche personnalisée
+    $('#searchInput').on('keyup', function() {
+        table.search(this.value).draw();
+    });
+    
+    // Filtre par type de contrat
+    $('#contractFilter').on('change', function() {
+        var contractType = $(this).val();
+        table.column(3).search(contractType).draw();
+    });
+});
+
+// Fonction de confirmation de désactivation
+function confirmDeactivate(id, name) {
+    currentEmployeeId = id;
+    document.getElementById('employeeName').innerText = name;
+    var modal = new bootstrap.Modal(document.getElementById('deactivateModal'));
+    modal.show();
+}
+
+document.getElementById('confirmDeactivateBtn').addEventListener('click', function() {
+    // Ici, vous pouvez ajouter l'appel AJAX pour désactiver
+    console.log('Désactivation de l\'employé:', currentEmployeeId);
+    // window.location.href = '/employee/' + currentEmployeeId + '/deactivate';
+    bootstrap.Modal.getInstance(document.getElementById('deactivateModal')).hide();
+    
+    // Notification toast (optionnel)
+    alert('Fonctionnalité à implémenter - Désactivation de l\'employé');
+});
+
+// Animation sur les lignes du tableau
+document.querySelectorAll('.table-employees tbody tr').forEach(row => {
+    row.addEventListener('click', function(e) {
+        if (!e.target.closest('.action-btn')) {
+            // Redirection vers la fiche employé
+            console.log('Voir détails employé');
+        }
+    });
+});
+</script>
+{% endblock %}

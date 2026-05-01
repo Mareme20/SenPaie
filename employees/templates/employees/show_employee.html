@@ -1,0 +1,640 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SenPaie - {{ employee.first_name }} {{ employee.last_name }}{% endblock %}
+
+{% block page_title %}Fiche employé{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero Section */
+    .profile-hero {
+        background: linear-gradient(135deg, #0a3e6d 0%, #1a5a8a 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .profile-hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    .profile-hero::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: -5%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255,255,255,0.03);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    /* Avatar géant */
+    .avatar-large {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, #fff, #f0f0f0);
+        font-size: 3rem;
+        font-weight: 700;
+        border: 4px solid rgba(255,255,255,0.3);
+        transition: all 0.3s ease;
+    }
+    
+    .avatar-large:hover {
+        transform: scale(1.05);
+        border-color: rgba(255,255,255,0.6);
+    }
+    
+    /* Status badge */
+    .status-badge {
+        padding: 6px 16px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        border-radius: 40px;
+    }
+    
+    /* Cards */
+    .info-card {
+        background: white;
+        border: none;
+        border-radius: 20px;
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+    
+    .info-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    }
+    
+    .card-header-custom {
+        background: linear-gradient(135deg, #f8f9fa, #fff);
+        border-bottom: 2px solid #e9ecef;
+        padding: 1rem 1.5rem;
+    }
+    
+    .card-header-custom h5 {
+        margin: 0;
+        font-weight: 700;
+        color: #0a3e6d;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    /* Info rows */
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.9rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .info-row:last-child {
+        border-bottom: none;
+    }
+    
+    .info-label {
+        font-weight: 600;
+        color: #6c757d;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+    
+    .info-value {
+        font-weight: 500;
+        color: #2c3e50;
+        font-size: 1rem;
+    }
+    
+    .info-value i {
+        margin-right: 6px;
+        opacity: 0.7;
+    }
+    
+    /* Salary highlight */
+    .salary-highlight {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        border-radius: 12px;
+        padding: 0.5rem 1rem;
+        text-align: center;
+    }
+    
+    .salary-highlight .label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    
+    .salary-highlight .amount {
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+    
+    /* Timeline pour contrats */
+    .timeline-item {
+        position: relative;
+        padding-left: 2rem;
+        padding-bottom: 1.5rem;
+    }
+    
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #0a3e6d;
+        border: 2px solid white;
+        box-shadow: 0 0 0 2px #0a3e6d;
+    }
+    
+    .timeline-item::after {
+        content: '';
+        position: absolute;
+        left: 5px;
+        top: 12px;
+        width: 2px;
+        height: calc(100% - 12px);
+        background: linear-gradient(to bottom, #0a3e6d, #e9ecef);
+    }
+    
+    .timeline-item:last-child::after {
+        display: none;
+    }
+    
+    /* Action buttons */
+    .action-buttons-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .btn-action {
+        padding: 0.6rem 1.5rem;
+        border-radius: 40px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-action:hover {
+        transform: translateY(-2px);
+    }
+    
+    /* Table des bulletins */
+    .payslip-table {
+        border-collapse: separate;
+        border-spacing: 0 8px;
+    }
+    
+    .payslip-table tbody tr {
+        background: white;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    
+    .payslip-table tbody tr:hover {
+        transform: scale(1.01);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    
+    /* Badge contract */
+    .badge-contract {
+        padding: 6px 14px;
+        font-weight: 500;
+        font-size: 0.75rem;
+    }
+    
+    /* Stats mini cards */
+    .stat-mini {
+        background: white;
+        border-radius: 16px;
+        padding: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-mini:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .avatar-large {
+            width: 80px;
+            height: 80px;
+            font-size: 2rem;
+        }
+        
+        .info-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-3 px-md-5">
+    <!-- Hero Section avec profil -->
+    <div class="row mb-4" data-aos="fade-up">
+        <div class="col-12">
+            <div class="profile-hero rounded-4 p-4 p-lg-5">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <div class="d-flex align-items-center gap-4 flex-wrap">
+                            <div class="avatar-large rounded-circle bg-white d-flex align-items-center justify-content-center">
+                                {{ employee.first_name|slice:":1" }}{{ employee.last_name|slice:":1" }}
+                            </div>
+                            <div>
+                                <div class="d-flex align-items-center gap-3 flex-wrap mb-2">
+                                    <h2 class="text-white mb-0 fw-bold">{{ employee.last_name|upper }} {{ employee.first_name }}</h2>
+                                    {% if employee.is_active %}
+                                        <span class="status-badge bg-success text-white">
+                                            <i class="fas fa-circle me-1" style="font-size: 0.6rem;"></i> Actif
+                                        </span>
+                                    {% else %}
+                                        <span class="status-badge bg-danger text-white">
+                                            <i class="fas fa-circle me-1" style="font-size: 0.6rem;"></i> Inactif
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <p class="text-white-50 mb-1">
+                                    <i class="fas fa-briefcase me-2"></i>{{ employee.contract.job_title|default:"Poste non défini" }}
+                                </p>
+                                <p class="text-white-50 mb-0">
+                                    <i class="fas fa-id-card me-2"></i>Matricule: <strong>{{ employee.registration_number }}</strong>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                        <div class="action-buttons-group">
+                            <a href="{% url 'employee_edit' employee.id %}" class="btn btn-light btn-action">
+                                <i class="fas fa-edit me-2"></i>Modifier
+                            </a>
+                            <a href="{% url 'employee_list' %}" class="btn btn-outline-light btn-action">
+                                <i class="fas fa-arrow-left me-2"></i>Retour
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques rapides -->
+    <div class="row g-3 mb-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-mini">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Ancienneté</p>
+                        <h5 class="mb-0 fw-bold">{{ seniority_years|default:"0" }} an(s)</h5>
+                    </div>
+                    <i class="fas fa-calendar-alt fa-2x text-primary opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-mini">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Contrat</p>
+                        <h5 class="mb-0 fw-bold">{{ employee.contract.contract_type|default:"N/A" }}</h5>
+                    </div>
+                    <i class="fas fa-file-contract fa-2x text-success opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-mini">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Absences ce mois</p>
+                        <h5 class="mb-0 fw-bold">{{ absences_count|default:"0" }} jour(s)</h5>
+                    </div>
+                    <i class="fas fa-user-clock fa-2x text-warning opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-mini">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Heures sup.</p>
+                        <h5 class="mb-0 fw-bold">{{ overtime_hours|default:"0" }}h</h5>
+                    </div>
+                    <i class="fas fa-clock fa-2x text-info opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Colonne gauche - Informations personnelles -->
+        <div class="col-lg-5" data-aos="fade-right" data-aos-delay="200">
+            <!-- Carte de contact -->
+            <div class="info-card mb-4">
+                <div class="card-header-custom">
+                    <h5>
+                        <i class="fas fa-address-card"></i>
+                        Coordonnées
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="info-row">
+                        <span class="info-label"><i class="fas fa-envelope"></i> Email</span>
+                        <span class="info-value">{{ employee.email|default:"Non renseigné" }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label"><i class="fas fa-phone"></i> Téléphone</span>
+                        <span class="info-value">{{ employee.phone|default:"Non renseigné" }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label"><i class="fas fa-map-marker-alt"></i> Adresse</span>
+                        <span class="info-value">{{ employee.address|default:"Non renseignée" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte d'identité -->
+            <div class="info-card mb-4">
+                <div class="card-header-custom">
+                    <h5>
+                        <i class="fas fa-id-card"></i>
+                        Identité légale
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="info-row">
+                        <span class="info-label"><i class="fas fa-hashtag"></i> NIN</span>
+                        <span class="info-value">{{ employee.nin|default:"Non renseigné" }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label"><i class="fas fa-heart"></i> Situation familiale</span>
+                        <span class="info-value">{{ employee.get_marital_status_display|default:"Non renseignée" }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label"><i class="fas fa-child"></i> Enfants à charge</span>
+                        <span class="info-value">{{ employee.children_count|default:"0" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte bancaire -->
+            <div class="info-card">
+                <div class="card-header-custom">
+                    <h5>
+                        <i class="fas fa-university"></i>
+                        Coordonnées bancaires
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="info-row">
+                        <span class="info-label"><i class="fas fa-building"></i> Banque</span>
+                        <span class="info-value">{{ employee.bank_name|default:"Non renseignée" }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label"><i class="fas fa-credit-card"></i> N° Compte</span>
+                        <span class="info-value">{{ employee.account_number|default:"Non renseigné" }}</span>
+                    </div>
+                    {% if employee.bank_code %}
+                    <div class="info-row">
+                        <span class="info-label">Code banque</span>
+                        <span class="info-value">{{ employee.bank_code }} - {{ employee.branch_code }} - {{ employee.rib_key }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Colonne droite - Contrat et paie -->
+        <div class="col-lg-7" data-aos="fade-left" data-aos-delay="200">
+            <!-- Carte contrat -->
+            <div class="info-card mb-4">
+                <div class="card-header-custom">
+                    <h5>
+                        <i class="fas fa-file-signature"></i>
+                        Détails du contrat
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+<div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="info-row flex-column align-items-start">
+                                <span class="info-label mb-2">Département</span>
+                                {% if employee.contract.department %}
+                                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">
+                                        <i class="fas fa-building me-1"></i> {{ employee.contract.department.name }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">Non assigné</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="info-row flex-column align-items-start">
+                                <span class="info-label mb-2">Poste occupé</span>
+                                <span class="info-value fs-5 fw-bold">{{ employee.contract.job_title|default:"Non défini" }}</span>
+                            </div>
+                        </div>
+<div class="col-md-4">
+                            <div class="info-row flex-column align-items-start">
+                                <span class="info-label mb-2">Type de contrat</span>
+                                {% if employee.contract.contract_type == 'CDI' %}
+                                    <span class="badge bg-info bg-opacity-10 text-info rounded-pill badge-contract">
+                                        <i class="fas fa-infinity me-1"></i> CDI
+                                    </span>
+                                {% elif employee.contract.contract_type == 'CDD' %}
+                                    <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill badge-contract">
+                                        <i class="fas fa-calendar-alt me-1"></i> CDD
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill badge-contract">
+                                        {{ employee.contract.contract_type|default:"N/A" }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-row flex-column align-items-start">
+                                <span class="info-label mb-2">Date de début</span>
+                                <span class="info-value">
+                                    <i class="fas fa-calendar-alt me-2"></i>
+                                    {{ employee.contract.start_date|date:"d/m/Y"|default:"-" }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-row flex-column align-items-start">
+                                <span class="info-label mb-2">Date de fin</span>
+                                <span class="info-value">
+                                    {% if employee.contract.end_date %}
+                                        <i class="fas fa-calendar-times me-2"></i>
+                                        {{ employee.contract.end_date|date:"d/m/Y" }}
+                                    {% else %}
+                                        <span class="text-muted">Sans limite</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte salaire -->
+            <div class="info-card mb-4">
+                <div class="card-header-custom">
+                    <h5>
+                        <i class="fas fa-coins"></i>
+                        Rémunération et avantages
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="salary-highlight">
+                                <div class="label text-white">Salaire de base</div>
+                                <div class="amount text-white">{{ employee.contract.base_salary|floatformat:0|default:"0" }} FCFA</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="salary-highlight" style="background: linear-gradient(135deg, #fd7e14, #ffc107);">
+                                <div class="label text-white">Net à payer mensuel</div>
+                                <div class="amount text-white">{{ net_monthly|default:employee.contract.base_salary|floatformat:0 }} FCFA</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-4 g-3">
+                        <div class="col-4">
+                            <div class="text-center p-2 rounded-3" style="background: #f8f9fa;">
+                                <small class="text-muted d-block">Transport</small>
+                                <strong>{{ employee.contract.transport_allowance|floatformat:0|default:"0" }} F</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-center p-2 rounded-3" style="background: #f8f9fa;">
+                                <small class="text-muted d-block">Logement</small>
+                                <strong>{{ employee.contract.housing_allowance|floatformat:0|default:"0" }} F</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-center p-2 rounded-3" style="background: #f8f9fa;">
+                                <small class="text-muted d-block">Autres</small>
+                                <strong>{{ employee.contract.other_allowances|floatformat:0|default:"0" }} F</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="info-label">Cotisations IPRES</span>
+                            <div>
+                                {% if employee.contract.has_ipres_rg %}
+                                    <span class="badge bg-success me-2">RG</span>
+                                {% endif %}
+                                {% if employee.contract.has_ipres_rcc %}
+                                    <span class="badge bg-info">RCC</span>
+                                {% endif %}
+                                {% if not employee.contract.has_ipres_rg and not employee.contract.has_ipres_rcc %}
+                                    <span class="text-muted">Aucune</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Derniers bulletins de paie -->
+            <div class="info-card">
+                <div class="card-header-custom d-flex justify-content-between align-items-center">
+                    <h5>
+                        <i class="fas fa-receipt"></i>
+                        Derniers bulletins de paie
+                    </h5>
+                    <a href="{% url 'payroll_summary' %}?employee={{ employee.id }}" class="btn btn-sm btn-outline-primary rounded-pill">
+                        Voir tout <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table payslip-table mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="border-0 py-3">Période</th>
+                                    <th class="border-0 py-3">Salaire brut</th>
+                                    <th class="border-0 py-3">Net à payer</th>
+                                    <th class="border-0 py-3">Statut</th>
+                                    <th class="border-0 py-3">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payslip in recent_payslips %}
+                                <tr>
+                                    <td>{{ payslip.period.month }}/{{ payslip.period.year }}</td>
+                                    <td>{{ payslip.gross_taxable|floatformat:0 }} FCFA</td>
+                                    <td class="fw-bold text-success">{{ payslip.net_to_pay|floatformat:0 }} FCFA</td>
+                                    <td>
+                                        <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">
+                                            <i class="fas fa-check-circle me-1"></i> Payé
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="#" class="btn btn-sm btn-link text-primary p-0">
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">
+                                        <i class="fas fa-inbox fa-2x mb-2 opacity-25 d-block"></i>
+                                        Aucun bulletin trouvé
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animation des cartes au survol
+        const cards = document.querySelectorAll('.info-card');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transition = 'all 0.3s ease';
+            });
+        });
+        
+        // Tooltip initialization if needed
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+</script>
+{% endblock %}

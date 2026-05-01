@@ -1,0 +1,658 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}SenPaie - Gestion de la Paie{% endblock %}</title>
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Google Fonts: Elegant serif + modern sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS (optimized) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 (lightweight) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- AOS Library for scroll animations (subtle) -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+    <style>
+        /* === GLOBAL DESIGN SYSTEM === */
+        :root {
+            --primary: #0a3e6d;
+            --primary-dark: #062c4e;
+            --primary-light: #eef4fc;
+            --secondary: #e67e22;
+            --secondary-light: #fdf3e8;
+            --accent: #2c7da0;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.03);
+            --shadow-md: 0 4px 20px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-lg: 0 12px 34px rgba(0,0,0,0.08), 0 4px 8px rgba(0,0,0,0.02);
+            --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-base: 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        /* Typography hierarchy */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 2.8rem);
+            font-weight: 600;
+        }
+
+        h2 {
+            font-size: clamp(1.6rem, 4vw, 2.2rem);
+        }
+
+        .display-3 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+        }
+
+        /* Smooth scroll behavior */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Sidebar premium styling - AVEC SCROLL VERTICAL */
+        .sidebar {
+            width: 280px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 1030;
+            background: linear-gradient(135deg, #0a2e4a 0%, #0c3e5c 100%);
+            backdrop-filter: blur(0px);
+            transition: transform var(--transition-base), width var(--transition-base);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;  /* Barre de défilement verticale */
+            overflow-x: hidden;
+        }
+
+        /* Personnalisation de la scrollbar dans la sidebar */
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,0.5);
+        }
+
+        /* Firefox scrollbar */
+        .sidebar {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.3) rgba(255,255,255,0.1);
+        }
+
+        .sidebar-heading {
+            background: rgba(0,0,0,0.12);
+            backdrop-filter: blur(4px);
+            flex-shrink: 0; /* Empêche le header de rétrécir */
+        }
+
+        .list-group {
+            flex: 1;
+        }
+
+        .list-group-item {
+            transition: all var(--transition-fast);
+            position: relative;
+            overflow: hidden;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+
+        .list-group-item:hover {
+            background: rgba(255,255,255,0.12) !important;
+            transform: translateX(6px);
+            padding-left: 1.8rem !important;
+        }
+
+        .list-group-item.active {
+            background: rgba(230,126,34,0.2) !important;
+            border-left: 4px solid var(--secondary);
+            color: #fff;
+        }
+
+        /* Main wrapper with sidebar offset */
+        #wrapper {
+            display: flex;
+            width: 100%;
+        }
+
+        #page-content-wrapper {
+            margin-left: 280px;
+            width: calc(100% - 280px);
+            transition: margin var(--transition-base);
+            min-height: 100vh;
+        }
+
+        /* Navbar premium */
+        .navbar-premium {
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            transition: all var(--transition-base);
+        }
+
+        /* Avatar avec effet doux */
+        .avatar-premium {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .avatar-premium:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Cards haut de gamme */
+        .card-premium {
+            background: white;
+            border: none;
+            border-radius: 24px;
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-base);
+            overflow: hidden;
+        }
+
+        .card-premium:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Boutons élégants */
+        .btn-premium {
+            background: linear-gradient(105deg, var(--primary), var(--primary-dark));
+            border: none;
+            padding: 0.7rem 1.5rem;
+            font-weight: 600;
+            border-radius: 40px;
+            transition: all var(--transition-fast);
+            box-shadow: 0 2px 6px rgba(10,62,109,0.2);
+        }
+
+        .btn-premium:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(10,62,109,0.25);
+            background: linear-gradient(105deg, var(--primary-dark), #0a2e4a);
+        }
+
+        .btn-outline-premium {
+            border: 1.5px solid var(--primary);
+            color: var(--primary);
+            background: transparent;
+            border-radius: 40px;
+            padding: 0.6rem 1.4rem;
+            font-weight: 600;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-outline-premium:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(10,62,109,0.15);
+        }
+
+        /* Table stylée */
+        .table-premium {
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        .table-premium thead th {
+            border: none;
+            background: var(--gray-100);
+            font-weight: 600;
+            padding: 1rem 1rem;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .table-premium tbody tr {
+            background: white;
+            border-radius: 20px;
+            transition: all var(--transition-fast);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        .table-premium tbody tr:hover {
+            transform: scale(1.01);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Micro-interactions */
+        .hover-scale {
+            transition: transform var(--transition-fast);
+        }
+
+        .hover-scale:hover {
+            transform: scale(1.02);
+        }
+
+        /* Animations subtiles */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-up {
+            animation: fadeSlideUp 0.5s ease forwards;
+        }
+
+        /* Mobile-first responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 260px;
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            #page-content-wrapper {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+
+        /* Notifications badge subtle */
+        .notification-badge {
+            position: relative;
+            top: -8px;
+            right: 6px;
+            background: var(--secondary);
+            font-size: 0.65rem;
+            padding: 0.2rem 0.45rem;
+            border-radius: 50px;
+        }
+
+        /* Glassmorphism for modals */
+        .glass-effect {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(16px);
+        }
+
+        /* Loader micro animation */
+        .loader-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1.2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; transform: scale(0.8);}
+            50% { opacity: 1; transform: scale(1.2);}
+        }
+
+        /* Scrollbar personnalisée pour le body */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--gray-100);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-300);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-600);
+        }
+
+        /* Indicateur de scroll dans la sidebar */
+        .sidebar-scroll-indicator {
+            position: absolute;
+            bottom: 10px;
+            right: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 2px 8px;
+            font-size: 10px;
+            color: rgba(255,255,255,0.6);
+            pointer-events: none;
+            z-index: 5;
+            backdrop-filter: blur(4px);
+        }
+
+        @media (min-width: 993px) {
+            .sidebar:hover .sidebar-scroll-indicator {
+                opacity: 0;
+                transition: opacity 0.3s;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% if user.is_authenticated %}
+        <div class="d-flex" id="wrapper">
+            <!-- Sidebar Global - Premium Restyling AVEC SCROLL -->
+            <div class="sidebar" id="sidebar-wrapper">
+                <div class="sidebar-heading text-center py-4 border-bottom border-white-20">
+                    {% if user.hruser and user.hruser.company.logo %}
+                        <img src="{{ user.hruser.company.logo.url }}" alt="Logo" class="mb-3" style="max-height: 55px; max-width: 100%;">
+                    {% else %}
+                        <div class="mx-auto mb-3 bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <img src="{% static 'img/logo-senpaie.svg' %}" alt="SenPaie" style="width: 40px; filter: brightness(0) invert(1);">
+                        </div>
+                    {% endif %}
+                    <h4 class="mb-0 text-white tracking-tight">{% if user.hruser and user.hruser.company %}{{ user.hruser.company.name }}{% else %}SenPaie{% endif %}</h4>
+                    <small class="text-white-50 op-75">Système de paie intelligent</small>
+                </div>
+                <div class="list-group list-group-flush pt-3 pb-4">
+                    <a href="{% url 'dashboard' %}" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                        <i class="fas fa-tachometer-alt me-3 fa-fw"></i> Tableau de bord
+                    </a>
+                    <a href="{% url 'employee_list' %}" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                        <i class="fas fa-users me-3 fa-fw"></i> Employés
+                    </a>
+                    <a href="{% url 'department_list' %}" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                        <i class="fas fa-sitemap me-3 fa-fw"></i> Départements
+                    </a>
+                    <a href="{% url 'attendance_list' %}" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                        <i class="fas fa-calendar-alt me-3 fa-fw"></i> Présences
+                    </a>
+<a href="{% url 'overtime_list' %}" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                        <i class="fas fa-business-time me-3 fa-fw"></i> Heures Supp.
+                    </a>
+                    <a href="{% url 'leave_list' %}" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                        <i class="fas fa-plane-departure me-3 fa-fw"></i> Congés
+                    </a>
+                    <a href="{% url 'payroll_summary' %}" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                        <i class="fas fa-file-invoice-dollar me-3 fa-fw"></i> Paie & Bulletins
+                    </a>
+                    <a href="{% url 'company_settings' %}" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                        <i class="fas fa-cog me-3 fa-fw"></i> Paramètres
+                    </a>
+<a href="{% url 'reports_list' %}" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                        <i class="fas fa-chart-pie me-3 fa-fw"></i> Rapports
+                    </a>
+                    <!-- Liens supplémentaires pour tester le scroll -->
+                    <a href="#" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                        <i class="fas fa-archive me-3 fa-fw"></i> Archives
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                        <i class="fas fa-envelope me-3 fa-fw"></i> Messagerie
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                        <i class="fas fa-bell me-3 fa-fw"></i> Alertes
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                        <i class="fas fa-calendar-week me-3 fa-fw"></i> Planification
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                        <i class="fas fa-chart-line me-3 fa-fw"></i> Statistiques avancées
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                        <i class="fas fa-file-contract me-3 fa-fw"></i> Contrats
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                        <i class="fas fa-gavel me-3 fa-fw"></i> Conformité
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                        <i class="fas fa-database me-3 fa-fw"></i> Sauvegardes
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                        <i class="fas fa-robot me-3 fa-fw"></i> Assistant IA
+                    </a>
+                    <div class="mt-auto pt-4 border-top border-white-20">
+                        <a href="{% url 'admin:index' %}" class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4">
+                            <i class="fas fa-user-shield me-3 fa-fw"></i> Admin
+                        </a>
+                        <form method="post" action="{% url 'admin:logout' %}" class="px-4 py-3">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-light btn-sm w-100 rounded-pill">
+                                <i class="fas fa-sign-out-alt me-2"></i> Déconnexion
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <!-- Petit indicateur de scroll -->
+                <div class="sidebar-scroll-indicator">
+                    <i class="fas fa-chevron-down me-1"></i> Défiler
+                </div>
+            </div>
+
+            <!-- Page Content Wrapper -->
+            <div id="page-content-wrapper">
+                <!-- Top Navbar - Design épuré et moderne -->
+                <nav class="navbar navbar-premium py-3 px-4 sticky-top">
+                    <div class="container-fluid">
+                        <button class="btn btn-link text-primary d-lg-none p-0 me-3" type="button" id="menuToggle">
+                            <i class="fas fa-bars fs-4"></i>
+                        </button>
+                        <div class="d-flex align-items-center">
+                            <img src="{% static 'img/logo-senpaie.svg' %}" alt="Logo" height="30" class="me-2 d-none d-md-block">
+                            <h5 class="mb-0 fw-semibold text-gradient" style="background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent;">
+                                {% block page_title %}Accueil{% endblock %}
+                            </h5>
+                        </div>
+                        <div class="ms-auto d-flex align-items-center gap-3">
+                            <!-- Micro-interaction : Notification -->
+                            <div class="position-relative">
+                                <i class="far fa-bell fs-5 text-secondary hover-scale" style="cursor: pointer;" data-bs-toggle="dropdown"></i>
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notification-badge">3</span>
+                                <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-3 mt-2" style="min-width: 260px;">
+                                    <h6 class="dropdown-header fw-bold">Notifications</h6>
+                                    <hr class="my-2">
+                                    <p class="small mb-1">📄 Nouveau bulletin de paie généré</p>
+                                    <p class="small text-muted">Il y a 2h</p>
+                                    <hr class="my-1">
+                                    <p class="small mb-1">👥 2 employés en attente de validation</p>
+                                </div>
+                            </div>
+                            <div class="dropdown">
+                                <div class="avatar-premium rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" data-bs-toggle="dropdown" aria-expanded="false">
+                                    {{ user.username|slice:":1"|upper }}
+                                </div>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 mt-3 p-2">
+                                    <li><a class="dropdown-item rounded-3 py-2" href="#"><i class="fas fa-user-circle me-2 text-primary"></i>Mon Profil</a></li>
+                                    <li><a class="dropdown-item rounded-3 py-2" href="#"><i class="fas fa-sliders-h me-2 text-primary"></i>Préférences</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form method="post" action="{% url 'admin:logout' %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="dropdown-item rounded-3 py-2 text-danger">
+                                                <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- Main Content Area with AOS animations -->
+                <main class="container-fluid py-4 px-3 px-md-5">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm rounded-4 border-0 animate-fade-up" role="alert">
+                                <i class="fas fa-check-circle me-2"></i> {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    {% block content %}
+                    <!-- Default demo content pour preview (à remplacer par contenu réel) -->
+                    <div class="row g-4" data-aos="fade-up" data-aos-duration="800">
+                        <div class="col-12">
+                            <div class="card-premium p-4 p-xl-5 text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-chart-line fa-3x text-primary opacity-75"></i>
+                                </div>
+                                <h2 class="display-6">Bienvenue, {{ user.get_full_name|default:user.username }}</h2>
+                                <p class="text-muted lead">Interface de gestion de paie nouvelle génération</p>
+                                <hr class="my-4 w-25 mx-auto">
+                                <div class="row mt-4">
+                                    <div class="col-md-4 mb-3">
+                                        <div class="p-4 bg-white rounded-4 shadow-sm">
+                                            <i class="fas fa-users fa-2x text-secondary mb-3"></i>
+                                            <h4>Gestion RH</h4>
+                                            <p class="small">Employés, contrats, absences</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <div class="p-4 bg-white rounded-4 shadow-sm">
+                                            <i class="fas fa-euro-sign fa-2x text-secondary mb-3"></i>
+                                            <h4>Paie automatisée</h4>
+                                            <p class="small">Bulletins et reporting fiscal</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <div class="p-4 bg-white rounded-4 shadow-sm">
+                                            <i class="fas fa-chart-simple fa-2x text-secondary mb-3"></i>
+                                            <h4>Analyses avancées</h4>
+                                            <p class="small">Tableaux de bord dynamiques</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endblock %}
+                </main>
+            </div>
+        </div>
+    {% else %}
+        <!-- Layout for Non-Authenticated - Design premium -->
+        {% block auth_content %}
+        <main class="d-flex align-items-center min-vh-100" style="background: linear-gradient(125deg, #f0f6ff 0%, #e9eff8 100%);">
+            <div class="container py-5">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8 text-center" data-aos="zoom-in" data-aos-duration="600">
+                        <div class="mb-4">
+                            <img src="{% static 'img/logo-senpaie.svg' %}" alt="SenPaie Logo" class="mb-3" style="height: 80px;">
+                            <h1 class="display-4 fw-bold">SenPaie</h1>
+                            <p class="lead text-muted">La plateforme complète de gestion de paie au Sénégal</p>
+                        </div>
+                        <div class="mt-4">
+                            <a href="{% url 'login' %}" class="btn btn-premium btn-lg px-5 me-3 rounded-pill"><i class="fas fa-sign-in-alt me-2"></i>Connexion</a>
+                            <a href="{% url 'register' %}" class="btn btn-outline-premium btn-lg px-5 rounded-pill"><i class="fas fa-user-plus me-2"></i>Inscription</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        {% endblock %}
+    {% endif %}
+
+    <!-- Scripts optimisés -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize AOS for scroll animations
+        AOS.init({
+            duration: 700,
+            once: true,
+            offset: 50,
+            easing: 'ease-out-quad'
+        });
+
+        // Mobile sidebar toggle with smooth transition
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar-wrapper');
+        if (menuToggle) {
+            menuToggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                sidebar.classList.toggle('show');
+            });
+        }
+
+        // Active link highlighting with improved selector
+        document.querySelectorAll('.list-group-item').forEach(link => {
+            if (link.href === window.location.href) {
+                link.classList.add('active');
+                link.classList.remove('bg-transparent');
+            } else if (link.getAttribute('href') && window.location.href.includes(link.getAttribute('href')) && link.getAttribute('href') !== '#') {
+                // partial match for nested URLs
+                link.classList.add('active');
+            }
+        });
+
+        // Subtle micro-interaction on hover for cards
+        const cards = document.querySelectorAll('.card-premium');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', (e) => {
+                card.style.transition = 'transform 0.2s ease, box-shadow 0.3s';
+            });
+        });
+
+        // Performance: lazy loading on any image if needed
+        if ('loading' in HTMLImageElement.prototype) {
+            const images = document.querySelectorAll('img[loading="lazy"]');
+            images.forEach(img => img.setAttribute('loading', 'lazy'));
+        }
+
+        // Optional: Hide scroll indicator after user scrolls
+        const scrollIndicator = document.querySelector('.sidebar-scroll-indicator');
+        if (scrollIndicator) {
+            const sidebarEl = document.querySelector('.sidebar');
+            sidebarEl.addEventListener('scroll', function() {
+                scrollIndicator.style.opacity = '0';
+                setTimeout(() => {
+                    scrollIndicator.style.display = 'none';
+                }, 500);
+            });
+        }
+
+        // Additional modern console greeting 
+        console.log("%c✨ SenPaie - Expérience paie premium avec sidebar scrollable ✨", "color: #0a3e6d; font-size: 14px; font-weight: bold;");
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

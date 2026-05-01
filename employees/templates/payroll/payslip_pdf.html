@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Bulletin de Paie - {{ employee.registration_number }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        @page {
+            size: A4;
+            margin: 0;
+        }
+        
+        body {
+            font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 10px;
+            line-height: 1.45;
+            color: #1e293b;
+            background: #f1f5f9;
+            padding: 20px;
+        }
+        
+        .document-wrapper {
+            max-width: 210mm;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        
+        /* HEADER PRINCIPAL */
+        .main-header {
+            background: linear-gradient(135deg, #0f2b3d 0%, #1a4a6e 100%);
+            color: white;
+            padding: 28px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        
+        .logo-img {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+            background: white;
+            border-radius: 12px;
+            padding: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .company-details h1 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            letter-spacing: -0.3px;
+        }
+        
+        .company-details p {
+            font-size: 9px;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+        
+        .period-box {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(8px);
+            padding: 12px 28px;
+            border-radius: 40px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .period-box .title {
+            font-size: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            opacity: 0.7;
+            margin-bottom: 4px;
+        }
+        
+        .period-box .period {
+            font-size: 15px;
+            font-weight: 700;
+        }
+        
+        /* TITRE */
+        .title-banner {
+            background: #f8fafc;
+            padding: 14px 32px;
+            text-align: center;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .title-banner h2 {
+            font-size: 18px;
+            color: #1a4a6e;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin: 0;
+        }
+        
+        /* CARTE INFOS */
+        .info-card {
+            margin: 24px 32px;
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        
+        .info-item {
+            padding: 8px 0;
+        }
+        
+        .info-label {
+            font-size: 8px;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            margin-bottom: 6px;
+        }
+        
+        .info-value {
+            font-size: 12px;
+            color: #0f172a;
+            font-weight: 600;
+        }
+        
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+            margin: 16px 0;
+        }
+        
+        .info-row-2 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 8px;
+        }
+        
+        /* TABLEAU */
+        .table-section {
+            padding: 0 32px 20px 32px;
+        }
+        
+        .payslip-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        
+        .payslip-table thead th {
+            background: #1e293b;
+            color: white;
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        
+        .payslip-table thead th.text-right {
+            text-align: right;
+        }
+        
+        .payslip-table tbody td {
+            padding: 10px 10px;
+            border-bottom: 1px solid #eef2f6;
+        }
+        
+        .payslip-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .payslip-table tbody tr:hover {
+            background: #fafcff;
+        }
+        
+        .col-lib { width: 34%; }
+        .col-base { width: 20%; }
+        .col-taux { width: 12%; }
+        .col-gain { width: 17%; text-align: right; }
+        .col-ret { width: 17%; text-align: right; }
+        
+        .gain-value {
+            color: #0f6e3f;
+            font-weight: 700;
+        }
+        
+        .ret-value {
+            color: #b91c1c;
+            font-weight: 700;
+        }
+        
+        /* LIGNES SPÉCIALES */
+        .brut-line {
+            background: #f1f5f9 !important;
+            font-weight: 700;
+        }
+        
+        .brut-line td {
+            color: #1e293b;
+            font-weight: 700;
+        }
+        
+        .net-line {
+            background: linear-gradient(135deg, #1a4a6e 0%, #0f2b3d 100%) !important;
+            border-top: 2px solid #f59e0b;
+        }
+        
+        .net-line td {
+            color: white !important;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 14px 10px;
+        }
+        
+        /* BADGES */
+        .badge-exo {
+            display: inline-block;
+            background: #10b981;
+            color: white;
+            font-size: 7px;
+            padding: 2px 8px;
+            border-radius: 30px;
+            margin-left: 8px;
+            font-weight: 600;
+            vertical-align: middle;
+        }
+        
+        .badge-overtime {
+            background: #f59e0b;
+        }
+        
+        /* SIGNATURES */
+        .signature-section {
+            padding: 20px 32px 32px 32px;
+            display: flex;
+            justify-content: space-between;
+            gap: 24px;
+            border-top: 1px solid #e2e8f0;
+            margin-top: 16px;
+        }
+        
+        .signature-box {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .signature-line {
+            border-top: 1.5px dashed #94a3b8;
+            margin-top: 40px;
+            padding-top: 10px;
+            font-size: 8px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        
+        /* FOOTER */
+        .footer-section {
+            background: #f8fafc;
+            padding: 20px 32px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .footer-note {
+            background: white;
+            border-left: 4px solid #1a4a6e;
+            padding: 10px 16px;
+            margin-bottom: 12px;
+            font-size: 8.5px;
+            color: #1e293b;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        
+        .footer-text {
+            font-size: 8px;
+            color: #64748b;
+            text-align: center;
+        }
+        
+        /* RESPONSIVE */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            
+            .document-wrapper {
+                box-shadow: none;
+                border-radius: 0;
+                margin: 0;
+            }
+            
+            .badge-exo, .badge-overtime {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            .main-header, .net-line, .payslip-table thead th {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+        
+        @media (max-width: 700px) {
+            .info-grid, .info-row-2 {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            
+            .main-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .logo-section {
+                flex-direction: column;
+            }
+            
+            .signature-section {
+                flex-direction: column;
+                gap: 16px;
+            }
+            
+            .table-section {
+                overflow-x: auto;
+            }
+            
+            .payslip-table {
+                min-width: 600px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="document-wrapper">
+        <!-- HEADER PRINCIPAL -->
+        <div class="main-header">
+            <div class="logo-section">
+                {% if logo_url %}
+                <img src="{{ logo_url }}" alt="Logo" class="logo-img">
+                {% else %}
+                <div style="width: 64px; height: 64px; background: rgba(255,255,255,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <i style="font-size: 28px;">🏢</i>
+                </div>
+                {% endif %}
+                <div class="company-details">
+                    <h1>{{ employee.company.name }}</h1>
+                    <p>NINEA: {{ employee.company.ninea|default:"-" }} | RC: {{ employee.company.rc|default:"-" }}</p>
+                    {% if employee.company.address %}
+                    <p>{{ employee.company.address }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="period-box">
+                <div class="title">Période</div>
+                <div class="period">{{ period }}</div>
+            </div>
+        </div>
+        
+        <!-- TITRE -->
+        <div class="title-banner">
+            <h2>Bulletin de Paie</h2>
+        </div>
+        
+        <!-- INFORMATIONS EMPLOYÉ -->
+        <div class="info-card">
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">MATRICULE</div>
+                    <div class="info-value">{{ employee.registration_number }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">NOM & PRÉNOMS</div>
+                    <div class="info-value">{{ employee.last_name|upper }} {{ employee.first_name }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">NIN (CNI)</div>
+                    <div class="info-value">{{ employee.nin|default:"-" }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">SITUATION FAMILIALE</div>
+                    <div class="info-value">{{ employee.marital_status|default:"Célibataire" }}</div>
+                </div>
+            </div>
+            <div class="divider"></div>
+            <div class="info-row-2">
+                <div class="info-item">
+                    <div class="info-label">ENFANTS À CHARGE</div>
+                    <div class="info-value">{{ employee.children_count|default:"0" }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">POSTE OCCUPÉ</div>
+                    <div class="info-value">{{ employee.contract.job_title|default:"-" }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">DATE D'ENTRÉE</div>
+                    <div class="info-value">{{ employee.contract.start_date|date:"d/m/Y"|default:"-" }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">TYPE DE CONTRAT</div>
+                    <div class="info-value">{{ employee.contract.contract_type|default:"-" }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TABLEAU PRINCIPAL -->
+        <div class="table-section">
+            <table class="payslip-table">
+                <thead>
+                    <tr>
+                        <th class="col-lib">Libellé</th>
+                        <th class="col-base">Base / Référence</th>
+                        <th class="col-taux">Taux</th>
+                        <th class="col-gain">Gains (FCFA)</th>
+                        <th class="col-ret">Retenues (FCFA)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Salaire de base -->
+                    <tr>
+                        <td>
+                            <strong>Salaire de base</strong>
+                        </td>
+                        <td>{{ data.base_salary|floatformat:0 }} FCFA</td>
+                        <td>100%</td>
+                        <td class="gain-value">{{ data.base_salary|floatformat:0 }}</td>
+                        <td class="empty-cell">-</td>
+                    </tr>
+                    
+                    <!-- Heures supplémentaires -->
+                    {% if data.overtime_total > 0 %}
+                    <tr>
+                        <td>
+                            Heures supplémentaires
+                            <span class="badge-exo badge-overtime">{{ data.overtime_hours|default:"0" }}h</span>
+                        </td>
+                        <td>Taux horaire</td>
+                        <td>Majoré</td>
+                        <td class="gain-value">{{ data.overtime_total|floatformat:0 }}</td>
+                        <td class="empty-cell">-</td>
+                    </tr>
+                    {% endif %}
+                    
+                    <!-- Indemnités exonérées -->
+                    {% if data.transport > 0 %}
+                    <tr>
+                        <td>Indemnité de transport <span class="badge-exo">Exonéré</span></td>
+                        <td>Forfaitaire</td>
+                        <td>-</td>
+                        <td class="gain-value">{{ data.transport|floatformat:0 }}</td>
+                        <td class="empty-cell">-</td>
+                    </tr>
+                    {% endif %}
+                    
+                    {% if data.housing > 0 %}
+                    <tr>
+                        <td>Indemnité de logement <span class="badge-exo">Exonéré</span></td>
+                        <td>Forfaitaire</td>
+                        <td>-</td>
+                        <td class="gain-value">{{ data.housing|floatformat:0 }}</td>
+                        <td class="empty-cell">-</td>
+                    </tr>
+                    {% endif %}
+                    
+                    <!-- Absences -->
+                    {% if data.absence_deduction > 0 %}
+                    <tr>
+                        <td>Absences non justifiées</td>
+                        <td>Salaire journalier</td>
+                        <td>-</td>
+                        <td class="empty-cell">-</td>
+                        <td class="ret-value">{{ data.absence_deduction|floatformat:0 }}</td>
+                    </tr>
+                    {% endif %}
+                    
+                    <!-- TOTAL BRUT -->
+                    <tr class="brut-line">
+                        <td colspan="3"><strong>TOTAL BRUT IMPOSABLE</strong></td>
+                        <td class="gain-value"><strong>{{ data.gross_taxable|floatformat:0 }}</strong></td>
+                        <td class="empty-cell">-</td>
+                    </tr>
+                    
+                    <!-- IPRES RG -->
+                    <tr>
+                        <td>IPRES (Régime Général)</td>
+                        <td>{{ data.gross_taxable|floatformat:0 }} FCFA</td>
+                        <td>5,6%</td>
+                        <td class="empty-cell">-</td>
+                        <td class="ret-value">{{ data.ipres_employee|floatformat:0 }}</td>
+                    </tr>
+                    
+                    <!-- IPRES RCC -->
+                    {% if data.ipres_rcc > 0 %}
+                    <tr>
+                        <td>IPRES (Régime Complémentaire)</td>
+                        <td>{{ data.gross_taxable|floatformat:0 }} FCFA</td>
+                        <td>2,4%</td>
+                        <td class="empty-cell">-</td>
+                        <td class="ret-value">{{ data.ipres_rcc|floatformat:0 }}</td>
+                    </tr>
+                    {% endif %}
+                    
+                    <!-- Impôt sur le Revenu -->
+                    <tr>
+                        <td>Impôt sur le Revenu (IR)</td>
+                        <td>{{ data.gross_taxable|floatformat:0 }} FCFA</td>
+                        <td>Barème progressif</td>
+                        <td class="empty-cell">-</td>
+                        <td class="ret-value">{{ data.ir_amount|floatformat:0 }}</td>
+                    </tr>
+                    
+                    <!-- Prêts -->
+                    {% if data.loan_deductions > 0 %}
+                    <tr>
+                        <td>Remboursement Prêt / Avance</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td class="empty-cell">-</td>
+                        <td class="ret-value">{{ data.loan_deductions|floatformat:0 }}</td>
+                    </tr>
+                    {% endif %}
+                    
+                    <!-- NET À PAYER -->
+                    <tr class="net-line">
+                        <td colspan="3"><strong>NET À PAYER</strong></td>
+                        <td colspan="2"><strong>{{ data.net_to_pay|floatformat:0 }} FCFA</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- SIGNATURES -->
+        <div class="signature-section">
+            <div class="signature-box">
+                <div class="signature-line">Signature de l'employeur</div>
+            </div>
+            <div class="signature-box">
+                <div class="signature-line">Cachet de l'entreprise</div>
+            </div>
+            <div class="signature-box">
+                <div class="signature-line">Signature de l'employé</div>
+            </div>
+        </div>
+        
+        <!-- FOOTER -->
+        <div class="footer-section">
+            <div class="footer-note">
+                <strong>📌 À conserver :</strong> Ce bulletin de paie doit être conservé sans limitation de durée pour faire valoir vos droits (retraite, assurances, etc.).
+            </div>
+            <div class="footer-text">
+                Document généré par <strong>SenPaie</strong> — Logiciel professionnel de gestion de la paie — {{ period }}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,557 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SenPaie - Bulletin de Paie{% endblock %}
+
+{% block page_title %}Bulletin de paie{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Container principal */
+    .payslip-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    
+    /* Header premium */
+    .payslip-header {
+        background: linear-gradient(135deg, #0a3e6d 0%, #1a5a8a 100%);
+        color: white;
+        padding: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .payslip-header::before {
+        content: '';
+        position: absolute;
+        top: -30%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255,255,255,0.08);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    .payslip-header::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: -5%;
+        width: 200px;
+        height: 200px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    .company-logo {
+        max-height: 60px;
+    }
+    
+    /* Informations employé */
+    .employee-info-card {
+        background: #f8f9fa;
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin: 1.5rem;
+        border-left: 4px solid #0a3e6d;
+    }
+    
+    .info-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+        color: #6c757d;
+        margin-bottom: 0.25rem;
+    }
+    
+    .info-value {
+        font-weight: 600;
+        color: #2c3e50;
+        font-size: 0.95rem;
+    }
+    
+    .info-divider {
+        width: 100%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #e9ecef, transparent);
+        margin: 1rem 0;
+    }
+    
+    /* Tableau des gains */
+    .table-payslip {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        margin: 1.5rem;
+        width: calc(100% - 3rem);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    
+    .table-payslip thead th {
+        background: #f8f9fa;
+        border-bottom: 2px solid #0a3e6d;
+        color: #0a3e6d;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 1rem;
+    }
+    
+    .table-payslip tbody td {
+        padding: 0.875rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .table-payslip tbody tr:last-child td {
+        border-bottom: none;
+    }
+    
+    /* Ligne total */
+    .total-row {
+        background: linear-gradient(135deg, #eef4fc, #e8f0f8);
+        border-top: 2px solid #0a3e6d;
+        font-weight: 700;
+    }
+    
+    .total-row td {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #0a3e6d;
+    }
+    
+    /* Badges */
+    .badge-exo {
+        background: #28a745;
+        color: white;
+        font-size: 0.65rem;
+        padding: 2px 8px;
+        border-radius: 20px;
+        margin-left: 8px;
+    }
+    
+    /* Footer */
+    .payslip-footer {
+        background: #f8f9fa;
+        padding: 1rem 1.5rem;
+        border-top: 1px solid #e9ecef;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .footer-note {
+        font-size: 0.75rem;
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-print {
+        background: linear-gradient(135deg, #0a3e6d, #1a5a8a);
+        border: none;
+        padding: 0.6rem 1.5rem;
+        border-radius: 40px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-print:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(10,62,109,0.3);
+    }
+    
+    /* Signature section */
+    .signature-section {
+        display: flex;
+        justify-content: space-between;
+        margin: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px dashed #dee2e6;
+    }
+    
+    .signature-item {
+        text-align: center;
+    }
+    
+    .signature-line {
+        width: 200px;
+        height: 1px;
+        border-top: 1px solid #adb5bd;
+        margin-top: 2rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    /* For print */
+    @media print {
+        .btn-print, .action-buttons, nav, .sidebar, .navbar {
+            display: none !important;
+        }
+        
+        .payslip-container {
+            box-shadow: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .payslip-header {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        
+        body {
+            background: white;
+            padding: 0;
+            margin: 0;
+        }
+        
+        #page-content-wrapper {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .payslip-container {
+            margin: 0 1rem;
+        }
+        
+        .employee-info-card {
+            margin: 1rem;
+        }
+        
+        .table-payslip {
+            margin: 1rem;
+            width: calc(100% - 2rem);
+            font-size: 0.8rem;
+        }
+        
+        .info-value {
+            font-size: 0.85rem;
+        }
+        
+        .signature-line {
+            width: 100px;
+        }
+    }
+    
+    /* Animation douce */
+    @keyframes fadeSlideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .payslip-container {
+        animation: fadeSlideUp 0.5s ease forwards;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-3 px-md-5">
+    <div class="payslip-container">
+        <!-- Header Entreprise avec fond bleu -->
+        <div class="payslip-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        {% if employee.company.logo %}
+                            <img src="{{ employee.company.logo.url }}" alt="Logo" class="company-logo" style="max-height: 55px;">
+                        {% else %}
+                            <div class="bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 55px; height: 55px;">
+                                <img src="{% static 'img/logo-senpaie.svg' %}" alt="SenPaie" style="width: 35px; filter: brightness(0) invert(1);">
+                            </div>
+                        {% endif %}
+                        <div>
+                            <h2 class="text-white mb-0 fw-bold">{{ employee.company.name }}</h2>
+                            <p class="text-white-50 mb-0 small">
+                                NINEA: {{ employee.company.ninea }} | RC: {{ employee.company.rc|default:"-" }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <div class="bg-white bg-opacity-15 rounded-3 p-2 px-3 d-inline-block">
+                        <i class="far fa-calendar-alt me-1"></i>
+                        <strong>{{ period }}</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-3">
+                <h4 class="text-white mb-0 fw-semibold">BULLETIN DE PAIE</h4>
+                <p class="text-white-50 small mb-0">Période du {{ period }}</p>
+            </div>
+        </div>
+
+        <!-- Infos Employé - Carte premium -->
+        <div class="employee-info-card">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <div class="info-label">MATRICULE</div>
+                    <div class="info-value">{{ employee.registration_number }}</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-label">NOM & PRÉNOMS</div>
+                    <div class="info-value">{{ employee.last_name|upper }} {{ employee.first_name }}</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-label">NIN (CNI)</div>
+                    <div class="info-value">{{ employee.nin|default:"-" }}</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-label">SITUATION FAMILIALE</div>
+                    <div class="info-value">{{ employee.marital_status|default:"Célibataire" }}</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-label">NOMBRE D'ENFANTS</div>
+                    <div class="info-value">{{ employee.children_count|default:"0" }}</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-label">POSTE OCCUPÉ</div>
+                    <div class="info-value">{{ employee.contract.job_title|default:"-" }}</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-label">DATE D'ENTRÉE</div>
+                    <div class="info-value">{{ employee.contract.start_date|date:"d/m/Y"|default:"-" }}</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-label">PARTS FISCALES</div>
+                    <div class="info-value">{{ data.fiscal_parts|default:"1" }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau Gains / Retenues -->
+        <table class="table table-payslip">
+            <thead>
+                <tr>
+                    <th style="width: 35%;">Libellé</th>
+                    <th style="width: 20%;">Base / Référence</th>
+                    <th style="width: 15%;">Taux</th>
+                    <th style="width: 15%;">Gains (FCFA)</th>
+                    <th style="width: 15%;">Retenues (FCFA)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Salaire de base -->
+                <tr>
+                    <td>
+                        <i class="fas fa-chart-line me-2" style="color: #0a3e6d;"></i>
+                        Salaire de base
+                    </td>
+                    <td>{{ data.base_salary|floatformat:0 }} FCFA</td>
+                    <td>100%</td>
+                    <td><strong class="text-success">{{ data.base_salary|floatformat:0 }}</strong></td>
+                    <td>-</td>
+                </tr>
+                
+                <!-- Heures supplémentaires -->
+                {% if data.overtime_total > 0 %}
+                <tr>
+                    <td>
+                        <i class="fas fa-clock me-2" style="color: #fd7e14;"></i>
+                        Heures supplémentaires
+                        <span class="badge-exo">+{{ data.overtime_hours|default:"0" }}h</span>
+                    </td>
+                    <td>Salaire horaire</td>
+                    <td>Majoration</td>
+                    <td><strong class="text-success">{{ data.overtime_total|floatformat:0 }}</strong></td>
+                    <td>-</td>
+                </tr>
+                {% endif %}
+                
+                <!-- Indemnités -->
+                {% if data.transport > 0 %}
+                <tr>
+                    <td>
+                        <i class="fas fa-car me-2" style="color: #17a2b8;"></i>
+                        Indemnité de transport
+                        <span class="badge-exo">Exonéré</span>
+                     </td>
+                    <td>Forfaitaire</td>
+                    <td>-</td>
+                    <td><strong class="text-success">{{ data.transport|floatformat:0 }}</strong></td>
+                    <td>-</td>
+                </tr>
+                {% endif %}
+                
+                {% if data.housing > 0 %}
+                <tr>
+                    <td>
+                        <i class="fas fa-home me-2" style="color: #17a2b8;"></i>
+                        Indemnité de logement
+                        <span class="badge-exo">Exonéré</span>
+                     </td>
+                    <td>Forfaitaire</td>
+                    <td>-</td>
+                    <td><strong class="text-success">{{ data.housing|floatformat:0 }}</strong></td>
+                    <td>-</td>
+                </tr>
+                {% endif %}
+                
+                <!-- Absences -->
+                {% if data.absence_deduction > 0 %}
+                <tr>
+                    <td>
+                        <i class="fas fa-calendar-times me-2" style="color: #dc3545;"></i>
+                        Absences non justifiées
+                     </td>
+                    <td>Salaire journalier</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td><strong class="text-danger">{{ data.absence_deduction|floatformat:0 }}</strong></td>
+                </tr>
+                {% endif %}
+                
+                <!-- Ligne séparatrice des gains bruts -->
+                <tr style="background: #f8f9fa;">
+                    <td colspan="3" class="fw-bold">TOTAL BRUT IMPOSABLE</td>
+                    <td colspan="2" class="fw-bold text-center">{{ data.gross_taxable|floatformat:0 }} FCFA</td>
+                </tr>
+
+                <!-- IPRES Régime Général -->
+                <tr>
+                    <td>
+                        <i class="fas fa-shield-alt me-2" style="color: #6f42c1;"></i>
+                        IPRES (Régime Général)
+                     </td>
+                    <td>{{ data.gross_taxable|floatformat:0 }} FCFA</td>
+                    <td>5.6%</td>
+                    <td>-</td>
+                    <td>{{ data.ipres_employee|floatformat:0 }}</td>
+                </tr>
+                
+                <!-- IPRES RCC -->
+                {% if data.ipres_rcc > 0 %}
+                <tr>
+                    <td>
+                        <i class="fas fa-shield-alt me-2" style="color: #6f42c1;"></i>
+                        IPRES (Régime Complémentaire)
+                     </td>
+                    <td>{{ data.gross_taxable|floatformat:0 }} FCFA</td>
+                    <td>2.4%</td>
+                    <td>-</td>
+                    <td>{{ data.ipres_rcc|floatformat:0 }}</td>
+                </tr>
+                {% endif %}
+                
+                <!-- IR -->
+                <tr>
+                    <td>
+                        <i class="fas fa-chart-bar me-2" style="color: #fd7e14;"></i>
+                        Impôt sur le Revenu (IR)
+                     </td>
+                    <td>{{ data.gross_taxable|floatformat:0 }} FCFA</td>
+                    <td>Barème progressif</td>
+                    <td>-</td>
+                    <td><strong class="text-danger">{{ data.ir_amount|floatformat:0 }}</strong></td>
+                </tr>
+                
+                <!-- Prêts -->
+                {% if data.loan_deductions > 0 %}
+                <tr>
+                    <td>
+                        <i class="fas fa-hand-holding-usd me-2" style="color: #e83e8c;"></i>
+                        Remboursement Prêt/Avance
+                     </td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>{{ data.loan_deductions|floatformat:0 }}</td>
+                </tr>
+                {% endif %}
+                
+                <!-- Ligne total net -->
+                <tr class="total-row">
+                    <td colspan="3">
+                        <i class="fas fa-money-bill-wave me-2"></i>
+                        <strong>NET À PAYER</strong>
+                        <small class="text-muted">(FCFA)</small>
+                    </td>
+                    <td colspan="2">
+                        <strong style="font-size: 1.3rem;">{{ data.net_to_pay|floatformat:0 }} FCFA</strong>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Détail du calcul -->
+        <div style="margin: 0 1.5rem 1rem 1.5rem; padding: 0.75rem; background: #f8f9fa; border-radius: 12px;">
+            <div class="row small text-muted">
+                <div class="col-md-4">
+                    <i class="fas fa-calculator me-1"></i> Salaire journalier: {{ data.daily_rate|default:"-" }} FCFA
+                </div>
+                <div class="col-md-4">
+                    <i class="fas fa-charging-station me-1"></i> Taux horaire: {{ data.hourly_rate|default:"-" }} FCFA
+                </div>
+                <div class="col-md-4">
+                    <i class="fas fa-percent me-1"></i> IR calculé sur tranches
+                </div>
+            </div>
+        </div>
+
+        <!-- Signature et Footer -->
+        <div class="signature-section">
+            <div class="signature-item">
+                <div class="signature-line"></div>
+                <p class="small text-muted mb-0">Signature de l'employeur</p>
+            </div>
+            <div class="signature-item">
+                <div class="signature-line"></div>
+                <p class="small text-muted mb-0">Cachet de l'entreprise</p>
+            </div>
+            <div class="signature-item">
+                <div class="signature-line"></div>
+                <p class="small text-muted mb-0">Signature de l'employé</p>
+            </div>
+        </div>
+
+        <div class="payslip-footer">
+            <div class="footer-note">
+                <i class="fas fa-info-circle"></i>
+                Pour vous aider à faire valoir vos droits, conservez ce bulletin sans limitation de durée.
+            </div>
+            <div>
+                <button onclick="window.print()" class="btn btn-print">
+                    <i class="fas fa-print me-2"></i>Imprimer / Télécharger
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-resize for print
+    window.onload = function() {
+        console.log('Bulletin de paie prêt - SenPaie');
+    };
+    
+    // Option pour impression automatique
+    if (window.location.search.includes('print=true')) {
+        setTimeout(() => {
+            window.print();
+        }, 500);
+    }
+</script>
+{% endblock %}

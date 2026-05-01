@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Validation Congé - SenPaie{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h4>Validation de la demande de congé #{{ leave_request.pk }}</h4>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr>
+                            <th>Employé :</th>
+                            <td>{{ leave_request.employee.last_name }} {{ leave_request.employee.first_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Type de congé :</th>
+                            <td>{{ leave_request.get_leave_type_display }}</td>
+                        </tr>
+                        <tr>
+                            <th>Date de début :</th>
+                            <td>{{ leave_request.start_date }}</td>
+                        </tr>
+                        <tr>
+                            <th>Date de fin :</th>
+                            <td>{{ leave_request.end_date }}</td>
+                        </tr>
+                        <tr>
+                            <th>Jours demandés :</th>
+                            <td>{{ leave_request.days_requested }}</td>
+                        </tr>
+                        <tr>
+                            <th>Motif :</th>
+                            <td>{{ leave_request.reason|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Statut :</th>
+                            <td>
+                                {% if leave_request.status == 'PENDING' %}
+                                    <span class="badge badge-warning">En attente</span>
+                                {% elif leave_request.status == 'PENDING_MANAGER' %}
+                                    <span class="badge badge-info">Validation Manager</span>
+                                {% elif leave_request.status == 'PENDING_RH' %}
+                                    <span class="badge badge-primary">Validation RH</span>
+                                {% elif leave_request.status == 'APPROVED' %}
+                                    <span class="badge badge-success">Approuvé</span>
+                                {% elif leave_request.status == 'REJECTED' %}
+                                    <span class="badge badge-danger">Refusé</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5>Traitement</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        {% if leave_request.status == 'PENDING' %}
+                        <div class="form-group">
+                            <label>Commentaire manager (optionnel)</label>
+                            <textarea name="comment" class="form-control" rows="3"></textarea>
+                        </div>
+                        <button type="submit" name="action" value="approve" class="btn btn-success">
+                            Valider et envoyer en validation RH
+                        </button>
+                        {% elif leave_request.status == 'PENDING_MANAGER' %}
+                        <div class="form-group">
+                            <label>Commentaire RH (optionnel)</label>
+                            <textarea name="comment" class="form-control" rows="3"></textarea>
+                        </div>
+                        <button type="submit" name="action" value="approve" class="btn btn-success">
+                            Approuver définitivement
+                        </button>
+                        {% endif %}
+
+                        <hr>
+
+                        <div class="form-group">
+                            <label>Motif de rejet</label>
+                            <textarea name="rejection_reason" class="form-control" rows="3"></textarea>
+                        </div>
+                        <button type="submit" name="action" value="reject" class="btn btn-danger">
+                            Refuser la demande
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Informations employé</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Matricule :</strong> {{ leave_request.employee.registration_number }}</p>
+                    <p><strong>Département :</strong>
+                        {% if leave_request.employee.contract.department %}
+                            {{ leave_request.employee.contract.department.name }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </p>
+                    <p><strong>Fonction :</strong>
+                        {% if leave_request.employee.contract %}
+                            {{ leave_request.employee.contract.job_title }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </p>
+                    <p><strong>Email :</strong> {{ leave_request.employee.email|default:'-' }}</p>
+                    <p><strong>Téléphone :</strong> {{ leave_request.employee.phone|default:'-' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
